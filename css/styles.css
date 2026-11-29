@@ -1061,6 +1061,46 @@ body.site-drawer-open {
   gap: 0.45rem;
 }
 
+.one-v-one-seat {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(88, 201, 243, 0.12);
+}
+
+.one-v-one-seat-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.one-v-one-seat-input {
+  width: 100%;
+  min-width: 0;
+  height: 2.45rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(88, 201, 243, 0.35);
+  background: rgba(8, 16, 28, 0.55);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.one-v-one-seat-input::placeholder {
+  color: rgba(196, 214, 230, 0.45);
+}
+
+.one-v-one-seat-input:focus {
+  outline: none;
+  border-color: rgba(88, 201, 243, 0.7);
+  box-shadow: 0 0 0 2px rgba(88, 201, 243, 0.16);
+}
+
 .one-v-one-admin-actions .btn:disabled {
   opacity: 0.45;
   cursor: default;

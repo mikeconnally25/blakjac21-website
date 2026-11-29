@@ -467,6 +467,32 @@ async function removeOneVOne(side) {
   }
 }
 
+async function assignOneVOne(side) {
+  const input = document.getElementById("one-v-one-seat-username");
+  const username = String(input?.value || "").trim();
+  setOneVOneNote("");
+  if (!username) {
+    setOneVOneNote("Enter a Kick username to seat.", true);
+    input?.focus();
+    return;
+  }
+  try {
+    const response = await fetch("/api/one-v-one/assign", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ side, username }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not seat that viewer.");
+    renderOneVOne(data);
+    if (input) input.value = "";
+    setOneVOneNote(side === "1" ? "Seated on team 1." : "Seated on team 2.");
+  } catch (error) {
+    setOneVOneNote(error.message, true);
+  }
+}
+
 async function clearOneVOne() {
   setOneVOneNote("");
   try {
@@ -613,6 +639,13 @@ document.getElementById("one-v-one-sub-toggle")?.addEventListener("change", (eve
 document.getElementById("one-v-one-entries-clear")?.addEventListener("click", clearOneVOneEntries);
 document.getElementById("one-v-one-remove-left")?.addEventListener("click", () => removeOneVOne("1"));
 document.getElementById("one-v-one-remove-right")?.addEventListener("click", () => removeOneVOne("2"));
+document.getElementById("one-v-one-seat-1")?.addEventListener("click", () => assignOneVOne("1"));
+document.getElementById("one-v-one-seat-2")?.addEventListener("click", () => assignOneVOne("2"));
+document.getElementById("one-v-one-seat-username")?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  assignOneVOne("1");
+});
 function rematchNote(data) {
   const both = Boolean(data?.matchup?.left) && Boolean(data?.matchup?.right);
   return both

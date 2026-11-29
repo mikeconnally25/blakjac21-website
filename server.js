@@ -37,6 +37,7 @@ import {
 import { handleKickWebhook } from "./lib/kick-webhook.js";
 import {
   handleOneVOneAccess,
+  handleOneVOneAssign,
   handleOneVOneBet,
   handleOneVOneBetTimer,
   handleOneVOneClear,
@@ -470,6 +471,7 @@ app.post("/api/one-v-one/access", (req, res) => handleOneVOneAccess(req, res));
 app.post("/api/one-v-one/entries/clear", (req, res) => handleOneVOneEntriesClear(req, res));
 app.post("/api/one-v-one/set", (req, res) => handleOneVOneSet(req, res));
 app.post("/api/one-v-one/remove", (req, res) => handleOneVOneRemove(req, res));
+app.post("/api/one-v-one/assign", (req, res) => handleOneVOneAssign(req, res));
 app.post("/api/one-v-one/bet", (req, res) => handleOneVOneBet(req, res));
 app.post("/api/one-v-one/bets", (req, res) => handleOneVOneBetTimer(req, res));
 app.post("/api/one-v-one/rematch", (req, res) => handleOneVOneRematch(req, res));
