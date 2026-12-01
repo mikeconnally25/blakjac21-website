@@ -673,6 +673,37 @@ function huntStatusLabel(status) {
   }
 }
 
+function renderOverallPastHuntStats(hunts) {
+  const huntsEl = document.getElementById("overall-hunts");
+  const costEl = document.getElementById("overall-cost");
+  const winningsEl = document.getElementById("overall-winnings");
+  const profitEl = document.getElementById("overall-profit");
+  if (!huntsEl || !costEl || !winningsEl || !profitEl) return;
+
+  let cost = 0;
+  let winnings = 0;
+  let profit = 0;
+  for (const hunt of hunts) {
+    const summary = hunt.summary || {};
+    const start = Number(hunt.startBalance || 0);
+    const won = Number(summary.totalWon || 0);
+    const huntProfit =
+      summary.profit === null || summary.profit === undefined
+        ? won - start
+        : Number(summary.profit || 0);
+    cost += start;
+    winnings += won;
+    profit += huntProfit;
+  }
+
+  huntsEl.textContent = String(hunts.length);
+  costEl.textContent = formatCurrency(cost);
+  winningsEl.textContent = formatCurrency(winnings);
+  profitEl.textContent = formatCurrency(profit);
+  profitEl.classList.toggle("is-positive", profit > 0);
+  profitEl.classList.toggle("is-negative", profit < 0);
+}
+
 function renderPastHunts(hunts) {
   const list = document.getElementById("past-hunts-list");
   const empty = document.getElementById("past-hunts-empty");
@@ -685,6 +716,7 @@ function renderPastHunts(hunts) {
   empty.classList.toggle("is-hidden", total > 0);
   list.classList.toggle("is-hidden", total === 0);
   list.replaceChildren();
+  renderOverallPastHuntStats(hunts);
 
   if (count) {
     count.textContent = total === 1 ? "1 hunt" : `${total} hunts`;

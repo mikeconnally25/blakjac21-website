@@ -7547,6 +7547,14 @@ button.one-v-one-name:focus-visible {
   border-bottom: 1px solid rgba(88, 201, 243, 0.1);
 }
 
+.past-hunts-overall {
+  margin: 0.7rem 0 0;
+}
+
+.past-hunts-overall-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .past-hunts-eyebrow {
   margin: 0 0 0.15rem;
   color: var(--text-muted);
