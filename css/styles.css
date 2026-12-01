@@ -5650,6 +5650,7 @@ button.one-v-one-name:focus-visible {
   list-style: none;
   display: grid;
   gap: 0;
+  max-height: calc(8 * 2.55rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
