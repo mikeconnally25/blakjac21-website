@@ -7589,6 +7589,29 @@ button.one-v-one-name:focus-visible {
   list-style: none;
   display: grid;
   gap: 0.28rem;
+  max-height: calc(8 * 2.75rem + 7 * 0.28rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 0.2rem;
+}
+
+.past-hunts-list::-webkit-scrollbar {
+  width: 0.45rem;
+}
+
+.past-hunts-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.past-hunts-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(88, 201, 243, 0.28);
+}
+
+.past-hunts-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(126, 216, 255, 0.45);
 }
 
 .past-hunt-entry {
