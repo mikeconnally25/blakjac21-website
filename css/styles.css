@@ -15458,6 +15458,60 @@ button.one-v-one-name:focus-visible {
   grid-template-columns: 2.6rem minmax(0, 1fr) auto;
 }
 
+.bh5050-request-head,
+.bh5050-row.is-admin {
+  grid-template-columns: 2.4rem minmax(0, 1fr) 6.2rem auto;
+}
+
+.bh5050-request-head {
+  display: grid;
+  gap: 0.65rem;
+  align-items: end;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted, rgba(255, 255, 255, 0.62));
+}
+
+.bh5050-bet {
+  width: 6.2rem;
+}
+
+.bh5050-bet .guess-input {
+  min-height: 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.bh5050-row.is-picked {
+  background: rgba(232, 197, 107, 0.12);
+  box-shadow: inset 3px 0 0 #e8c56b;
+}
+
+.bh5050-row.is-admin .bh5050-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .bh5050-request-head,
+  .bh5050-row.is-admin {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+  }
+
+  .bh5050-request-head span:nth-child(n + 3) {
+    display: none;
+  }
+
+  .bh5050-row.is-admin .bh5050-bet,
+  .bh5050-row.is-admin > .btn {
+    grid-column: 2;
+  }
+}
+
 .bh5050-thumb {
   width: 2.6rem;
   aspect-ratio: 3 / 4;

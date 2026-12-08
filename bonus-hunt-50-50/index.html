@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=bh5050c" />
+  <link rel="stylesheet" href="/css/styles.css?v=bh5050d" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -121,6 +121,17 @@
             </div>
             <p class="bh5050-command">Type <code>!r</code> or <code>!s</code> and a slot name in Kick chat.</p>
             <p class="bh5050-status" id="bh5050-request-status">Requests closed</p>
+            <div class="requests-hub-pick">
+              <button type="button" class="btn btn-sm btn-primary" id="bh5050-pick" disabled>Pick random</button>
+              <p class="requests-hub-pick-result is-hidden" id="bh5050-pick-result" role="status" aria-live="polite"></p>
+            </div>
+            <p class="one-v-one-note is-hidden" id="bh5050-viewer-note" role="status"></p>
+            <div class="bh5050-request-head is-hidden" id="bh5050-request-head">
+              <span></span>
+              <span>Slot</span>
+              <span>Bet size</span>
+              <span>Add bonus</span>
+            </div>
             <p class="one-v-one-empty" id="bh5050-request-empty">No slot requests yet.</p>
             <ul class="bh5050-list is-hidden" id="bh5050-requests"></ul>
           </article>
@@ -146,6 +157,6 @@
 
   <script src="/js/main.js?v=bh5050"></script>
   <script src="/js/auth.js?v=claim24h"></script>
-  <script src="/js/bonus-hunt-50-50.js?v=bh5050c"></script>
+  <script src="/js/bonus-hunt-50-50.js?v=bh5050d"></script>
 </body>
 </html>

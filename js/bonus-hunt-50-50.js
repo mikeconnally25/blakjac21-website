@@ -4,6 +4,9 @@ let selectedSlot = null;
 let hunt = null;
 let requests = [];
 let acceptingRequests = false;
+let pickedRequestId = null;
+let pickRolling = false;
+const betDrafts = new Map();
 
 function money(value) {
   const amount = Number(value);
@@ -20,6 +23,24 @@ function setNote(message, isError = false) {
   note.textContent = message || "";
   note.classList.toggle("is-hidden", !message);
   note.classList.toggle("is-error", Boolean(isError));
+}
+
+function setViewerNote(message, isError = false) {
+  const note = document.getElementById("bh5050-viewer-note");
+  if (!note) return;
+  note.textContent = message || "";
+  note.classList.toggle("is-hidden", !message);
+  note.classList.toggle("is-error", Boolean(isError));
+}
+
+function formatBet(bet) {
+  if (bet === null || bet === undefined || bet === "") return "";
+  const amount = Number(bet);
+  return Number.isFinite(amount) ? amount.toFixed(2) : "";
+}
+
+function editingRequestBet() {
+  return Boolean(document.activeElement?.classList?.contains("bh5050-bet-input"));
 }
 
 function isAdmin() {
@@ -99,6 +120,9 @@ function renderRequests() {
   const empty = document.getElementById("bh5050-request-empty");
   const count = document.getElementById("bh5050-request-count");
   const status = document.getElementById("bh5050-request-status");
+  const head = document.getElementById("bh5050-request-head");
+  const pick = document.getElementById("bh5050-pick");
+  const admin = isAdmin();
   if (count) {
     count.textContent = requests.length === 1 ? "1 request" : `${requests.length} requests`;
   }
@@ -106,19 +130,28 @@ function renderRequests() {
     status.textContent = acceptingRequests ? "Requests open" : "Requests closed";
     status.classList.toggle("is-open", acceptingRequests);
   }
+  head?.classList.toggle("is-hidden", !admin);
+  if (pick) pick.disabled = pickRolling || requests.length === 0;
   if (!list || !empty) return;
+  if (pickedRequestId && !requests.some((request) => request.id === pickedRequestId)) {
+    pickedRequestId = null;
+    document.getElementById("bh5050-pick-result")?.classList.add("is-hidden");
+  }
   empty.classList.toggle("is-hidden", requests.length > 0);
   list.classList.toggle("is-hidden", requests.length === 0);
   if (!requests.length) {
     empty.textContent = acceptingRequests
-      ? "No requests yet. Viewers can type !s and a slot name in chat."
+      ? "No requests yet. Viewers can type !r or !s and a slot name in chat."
       : "Requests are closed.";
   }
   list.replaceChildren();
 
   requests.forEach((request) => {
     const item = document.createElement("li");
-    item.className = "bh5050-row";
+    item.className = "bh5050-row bh5050-request";
+    if (admin) item.classList.add("is-admin");
+    if (request.id === pickedRequestId) item.classList.add("is-picked");
+    item.dataset.requestId = request.id;
     item.append(thumb(request.slotName, request.thumbnailUrl));
     const copy = document.createElement("div");
     copy.className = "bh5050-copy";
@@ -129,10 +162,59 @@ function renderRequests() {
     meta.className = "bh5050-meta";
     const bits = [];
     if (request.username) bits.push(`by ${request.username}`);
-    if (request.bet) bits.push(`Bet ${money(request.bet)}`);
+    if (!admin && request.bet) bits.push(`Bet ${money(request.bet)}`);
     meta.textContent = bits.join(" · ") || "Chat request";
     copy.append(title, meta);
     item.append(copy);
+
+    if (admin) {
+      const betRow = document.createElement("div");
+      betRow.className = "guess-input-row bh5050-bet";
+      const prefix = document.createElement("span");
+      prefix.className = "guess-prefix";
+      prefix.setAttribute("aria-hidden", "true");
+      prefix.textContent = "$";
+      const betInput = document.createElement("input");
+      betInput.type = "number";
+      betInput.className = "guess-input bh5050-bet-input";
+      betInput.min = "0.01";
+      betInput.max = "1000";
+      betInput.step = "0.01";
+      betInput.inputMode = "decimal";
+      betInput.placeholder = "0.00";
+      betInput.setAttribute("aria-label", `Bet size for ${request.slotName || "slot"}`);
+      betInput.value = betDrafts.has(request.id)
+        ? betDrafts.get(request.id)
+        : formatBet(request.bet);
+      betInput.addEventListener("input", () => {
+        betDrafts.set(request.id, betInput.value);
+      });
+      betInput.addEventListener("blur", () => {
+        const value = betInput.value.trim();
+        if (!value || value === formatBet(request.bet)) {
+          if (value === formatBet(request.bet)) betDrafts.delete(request.id);
+          return;
+        }
+        void saveRequestBet(request.id, value);
+      });
+      betInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          void saveRequestBet(request.id, betInput.value);
+        }
+      });
+      betRow.append(prefix, betInput);
+
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "btn btn-sm btn-primary";
+      addButton.textContent = "Add bonus";
+      addButton.addEventListener("click", () => {
+        void addRequestBonus(request, betInput, addButton);
+      });
+      item.append(betRow, addButton);
+    }
+
     list.append(item);
   });
 }
@@ -219,7 +301,7 @@ async function loadBoard() {
     acceptingRequests = Boolean(data.acceptingRequests);
   }
   renderBonuses();
-  renderRequests();
+  if (!pickRolling && !editingRequestBet()) renderRequests();
 }
 
 async function addBonus(event) {
@@ -262,6 +344,151 @@ async function addBonus(event) {
   await loadBoard();
 }
 
+async function saveRequestBet(id, betValue, { silent = false } = {}) {
+  const response = await fetch("/api/bonus-hunt/requests/bet", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, bet: betValue }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (!silent) setViewerNote(data.error || "Could not save bet size.", true);
+    return false;
+  }
+  betDrafts.delete(id);
+  if (data.request) {
+    requests = requests.map((entry) => (entry.id === data.request.id ? data.request : entry));
+  }
+  if (!silent) setViewerNote("Bet size saved.");
+  if (!editingRequestBet()) renderRequests();
+  return true;
+}
+
+async function addRequestBonus(request, betInput, button) {
+  const betValue = betInput?.value?.trim() || formatBet(request.bet);
+  const betAmount = Number(betValue);
+  if (!betValue || !Number.isFinite(betAmount) || betAmount < 0.01) {
+    setViewerNote("Enter a bet size before adding the bonus.", true);
+    betInput?.focus();
+    return;
+  }
+  if (button) button.disabled = true;
+  setViewerNote("Adding bonus…");
+  if (betInput?.value?.trim()) {
+    const saved = await saveRequestBet(request.id, betInput.value, { silent: true });
+    if (!saved) {
+      if (button) button.disabled = false;
+      return;
+    }
+  }
+  const response = await fetch("/api/bonus-hunt/add", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      slot: request.slotName,
+      bet: betAmount,
+      slotSlug: request.slotSlug || undefined,
+      thumbnailUrl: request.thumbnailUrl || undefined,
+      provider: request.provider || undefined,
+      requestedBy: request.username || undefined,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    setViewerNote(data.error || "Could not add bonus.", true);
+    if (button) button.disabled = false;
+    return;
+  }
+  await fetch("/api/bonus-hunt/requests/remove", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: request.id }),
+  });
+  betDrafts.delete(request.id);
+  setViewerNote(`Bonus added for ${request.username || request.slotName}.`);
+  await loadBoard();
+}
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+async function pushPickedToOverlay(request) {
+  const response = await fetch("/api/slot-stats-opening", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "add",
+      slug: request.slotSlug,
+      name: request.slotName,
+      requestedBy: request.username || undefined,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Could not update the overlay.");
+  }
+}
+
+async function pickRandomRequest() {
+  if (pickRolling || !requests.length) return;
+  const others = requests.filter((request) => request.id !== pickedRequestId);
+  const pool = others.length ? others : requests;
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  const button = document.getElementById("bh5050-pick");
+  const result = document.getElementById("bh5050-pick-result");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  pickRolling = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Picking…";
+  }
+
+  if (!reduced && requests.length > 1) {
+    const steps = Math.min(10, requests.length * 2);
+    for (let step = 0; step < steps; step += 1) {
+      pickedRequestId = requests[step % requests.length].id;
+      document.querySelectorAll("#bh5050-requests .bh5050-request").forEach((row) => {
+        row.classList.toggle("is-picked", row.dataset.requestId === pickedRequestId);
+      });
+      await wait(60 + step * 16);
+    }
+  }
+
+  pickedRequestId = winner.id;
+  renderRequests();
+  const row = document.querySelector(
+    `#bh5050-requests [data-request-id="${CSS.escape(winner.id)}"]`
+  );
+  row?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  if (result) {
+    result.textContent = `${winner.slotName} · ${winner.username}`;
+    result.classList.remove("is-hidden");
+  }
+
+  if (isAdmin()) {
+    if (button) button.textContent = "Adding…";
+    try {
+      await pushPickedToOverlay(winner);
+    } catch (error) {
+      if (result) {
+        result.textContent = error.message || "Could not update the overlay.";
+      }
+    }
+  }
+
+  pickRolling = false;
+  renderRequests();
+  if (button) button.textContent = "Pick random";
+}
+
 async function removeBonus(id) {
   const response = await fetch("/api/bonus-hunt/remove", {
     method: "POST",
@@ -294,10 +521,15 @@ document.getElementById("bh5050-clear")?.addEventListener("click", () => {
   renderSearch();
 });
 
+document.getElementById("bh5050-pick")?.addEventListener("click", () => {
+  void pickRandomRequest();
+});
+
 window.addEventListener("auth:change", (event) => {
   currentUser = event.detail?.user || null;
   renderAdmin();
   renderBonuses();
+  if (!pickRolling && !editingRequestBet()) renderRequests();
 });
 
 void loadCatalog();
