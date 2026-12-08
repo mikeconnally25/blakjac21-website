@@ -1,0 +1,247 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+  color: #eef6fb;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hh-widget {
+  --gold: #e8c56b;
+  --cyan: #7ed8ff;
+  --muted: #8ba4b6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.45rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.7rem 0.85rem 0.8rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(88, 201, 243, 0.22);
+  background: linear-gradient(155deg, rgba(18, 31, 43, 0.96), rgba(6, 12, 18, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.hh-head,
+.hh-board,
+.hh-side,
+.hh-best-copy,
+.hh-best-label,
+.hh-best-slot,
+.hh-best-meta,
+.hh-queue {
+  min-width: 0;
+}
+
+.hh-eyebrow,
+.hh-title,
+.hh-side h2,
+.hh-best-label,
+.hh-best-slot,
+.hh-best-meta,
+.hh-queue {
+  margin: 0;
+}
+
+.hh-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.hh-eyebrow,
+.hh-title,
+.hh-side h2,
+.hh-lead {
+  font-family: Teko, sans-serif;
+  letter-spacing: 0.04em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.hh-eyebrow {
+  color: var(--cyan);
+  font-size: 1.15rem;
+}
+
+.hh-title {
+  font-size: 1.7rem;
+}
+
+.hh-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.6rem minmax(0, 1fr);
+  gap: 0.55rem;
+  min-height: 0;
+}
+
+.hh-vs {
+  display: grid;
+  place-items: center;
+}
+
+.hh-vs span {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 216, 255, 0.5);
+  background: radial-gradient(circle at 40% 32%, rgba(126, 216, 255, 0.28), rgba(8, 16, 28, 0.92));
+  color: var(--cyan);
+  font-family: Teko, sans-serif;
+  font-size: 1.15rem;
+}
+
+.hh-side {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.55rem 0.7rem 0.6rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(88, 201, 243, 0.16);
+  background: rgba(5, 12, 20, 0.45);
+}
+
+.hh-side.is-blak {
+  border-color: rgba(232, 197, 107, 0.28);
+}
+
+.hh-side.is-leading {
+  border-color: rgba(232, 197, 107, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 107, 0.25);
+}
+
+.hh-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hh-side h2 {
+  font-size: 1.55rem;
+}
+
+.hh-side.is-blak h2 {
+  color: var(--gold);
+}
+
+.hh-side.is-viewers h2 {
+  color: var(--cyan);
+}
+
+.hh-lead {
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(232, 197, 107, 0.16);
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.hh-lead.is-hidden {
+  display: none;
+}
+
+.hh-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.hh-stats div {
+  min-width: 0;
+}
+
+.hh-stats dt {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hh-stats dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-stats dd.is-up {
+  color: #9be7b5;
+}
+
+.hh-stats dd.is-down {
+  color: #ff9b9b;
+}
+
+.hh-best {
+  display: grid;
+  grid-template-columns: 2.15rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.hh-thumb {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--cyan);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.hh-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hh-best-label {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hh-best-slot {
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hh-best-meta,
+.hh-queue {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.hh-queue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
