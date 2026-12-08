@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Bonus Hunt 50/50 — call the hunt with BLAKJAC21." />
+  <meta name="description" content="Bonus Hunt 50/50 — admin bonuses on one side, viewer chat requests on the other." />
   <title>Bonus Hunt 50/50 | BLAKJAC21</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=bh5050" />
+  <link rel="stylesheet" href="/css/styles.css?v=bh5050b" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -59,30 +59,71 @@
   <main>
     <div class="auth-toast is-hidden" id="auth-toast" role="status" aria-live="polite"></div>
 
-    <section class="section page-section">
+    <section class="section page-section one-v-one-page">
       <div class="section-atmosphere" aria-hidden="true"></div>
-      <div class="container page-content">
-        <a href="/" class="back-link">← Back home</a>
+      <div class="container one-v-one-shell">
+        <a href="/#menu" class="back-link">← Back to menu</a>
 
-        <header class="section-header">
+        <header class="section-header left">
           <p class="section-eyebrow">BLAKJAC<span class="accent">21</span></p>
-          <h1>Bonus Hunt 50/50</h1>
-          <p>Call the hunt. One side takes it, and that side splits the result.</p>
+          <h1 class="theme-heading">Bonus Hunt 50/50</h1>
+          <p>Admin side is the bonuses you add by hand. Viewer side is the slot queue from Kick chat.</p>
         </header>
 
-        <div class="bj21-panel">
-          <span class="bj21-panel-glow" aria-hidden="true"></span>
-          <div class="hunt-tracker-top">
-            <div class="hunt-tracker-heading">
-              <p class="section-eyebrow">How it works</p>
-              <h2 class="hunt-title">Two sides. One winner.</h2>
+        <div class="one-v-one-board bj21-panel bh5050-board" id="bh5050-board">
+          <article class="one-v-one-side bh5050-side" aria-labelledby="bh5050-admin-title">
+            <p class="section-eyebrow">Admin</p>
+            <div class="bh5050-side-head">
+              <h2 id="bh5050-admin-title">Bonuses</h2>
+              <span id="bh5050-bonus-count">0 bonuses</span>
             </div>
-          </div>
-          <p class="hunt-page-subtitle">
-            Pick a side before the bonus hunt closes. When the hunt ends, the winning side splits it 50/50.
-            Follow the live buys on the regular hunt board.
-          </p>
-          <a class="btn btn-primary" href="/bonus-hunt/">Open Bonus Hunt</a>
+
+            <form class="hunt-add-bonus-form is-hidden" id="bh5050-admin">
+              <label class="guess-label" for="bh5050-search">Add a bonus</label>
+              <input
+                class="guess-input"
+                id="bh5050-search"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Type a slot name…"
+              />
+              <div class="hunt-add-slot-results is-hidden" id="bh5050-results" role="listbox" aria-label="Matching slots"></div>
+              <p class="hunt-add-slot-empty is-hidden" id="bh5050-search-empty"></p>
+              <div class="hunt-add-slot-selected is-hidden" id="bh5050-selected">
+                <p class="hunt-add-slot-selected-name" id="bh5050-selected-name"></p>
+                <button type="button" class="btn btn-sm btn-outline" id="bh5050-clear">Clear</button>
+              </div>
+              <div class="hunt-add-bonus-row">
+                <div class="bonus-field">
+                  <label class="guess-label" for="bh5050-bet">Bet size</label>
+                  <div class="guess-input-row">
+                    <span class="guess-prefix" aria-hidden="true">$</span>
+                    <input class="guess-input" id="bh5050-bet" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1.00" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Add bonus</button>
+              </div>
+            </form>
+            <p class="one-v-one-note is-hidden" id="bh5050-note" role="status"></p>
+
+            <p class="one-v-one-empty" id="bh5050-bonus-empty">No bonuses yet.</p>
+            <ul class="bh5050-list is-hidden" id="bh5050-bonuses"></ul>
+          </article>
+
+          <div class="one-v-one-vs" aria-hidden="true"><span>50</span></div>
+
+          <article class="one-v-one-side bh5050-side" aria-labelledby="bh5050-viewer-title">
+            <p class="section-eyebrow">Viewers</p>
+            <div class="bh5050-side-head">
+              <h2 id="bh5050-viewer-title">Requests</h2>
+              <span id="bh5050-request-count">0 requests</span>
+            </div>
+            <p class="bh5050-command">Type <code>!r</code> or <code>!s</code> and a slot name in Kick chat.</p>
+            <p class="bh5050-status" id="bh5050-request-status">Requests closed</p>
+            <p class="one-v-one-empty" id="bh5050-request-empty">No slot requests yet.</p>
+            <ul class="bh5050-list is-hidden" id="bh5050-requests"></ul>
+          </article>
         </div>
       </div>
     </section>
@@ -105,5 +146,6 @@
 
   <script src="/js/main.js?v=bh5050"></script>
   <script src="/js/auth.js?v=claim24h"></script>
+  <script src="/js/bonus-hunt-50-50.js?v=bh5050b"></script>
 </body>
 </html>
