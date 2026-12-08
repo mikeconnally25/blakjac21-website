@@ -246,6 +246,7 @@ function ensureMenuSubnav() {
     ["/giveaways/", "Giveaways"],
     ["/guess-the-balance/", "Guess Balance"],
     ["/bonus-hunt/", "Bonus Hunt"],
+    ["/bonus-hunt-50-50/", "Bonus Hunt 50/50"],
     ["/average-x/", "Average X"],
     ["/slot-stats/", "Slot Stats"],
     ["/one-v-one/", "1v1"],
