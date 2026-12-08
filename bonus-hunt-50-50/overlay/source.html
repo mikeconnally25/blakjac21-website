@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/bonus-hunt-50-50-overlay.css?v=bh5050obs2" />
+    <link rel="stylesheet" href="/css/bonus-hunt-50-50-overlay.css?v=bh5050obs3" />
   </head>
   <body>
     <div class="hh-widget" id="hh-widget">
@@ -24,20 +24,35 @@
             <h2>Blakjac21</h2>
             <span class="hh-lead is-hidden" id="hh-blak-lead">Leading</span>
           </div>
-          <dl class="hh-stats">
-            <div><dt>Bonuses</dt><dd id="hh-blak-count">0</dd></div>
-            <div><dt>Wagered</dt><dd id="hh-blak-wagered">$0.00</dd></div>
-            <div><dt>Winnings</dt><dd id="hh-blak-won">$0.00</dd></div>
-            <div><dt>Average</dt><dd id="hh-blak-avg">—</dd></div>
-            <div><dt>P/L</dt><dd id="hh-blak-pl">$0.00</dd></div>
-          </dl>
-          <div class="hh-best">
-            <div class="hh-thumb" id="hh-blak-thumb"></div>
-            <div class="hh-best-copy">
-              <p class="hh-best-label">Best win</p>
-              <p class="hh-best-slot" id="hh-blak-best">—</p>
-              <p class="hh-best-meta" id="hh-blak-best-meta">—</p>
+          <div class="hh-stats">
+            <div class="hh-stat-col">
+              <div class="hh-stat"><span>Start</span><strong id="hh-blak-start">$0.00</strong></div>
+              <div class="hh-stat"><span>Total Bonuses</span><strong id="hh-blak-total">0</strong></div>
+              <div class="hh-stat"><span>Run Average</span><strong id="hh-blak-run">—</strong></div>
             </div>
+            <div class="hh-stat-col">
+              <div class="hh-stat"><span>Winnings</span><strong id="hh-blak-won">$0.00</strong></div>
+              <div class="hh-stat"><span>Remaining Bonuses</span><strong id="hh-blak-remaining">0</strong></div>
+              <div class="hh-stat"><span>Req Average</span><strong id="hh-blak-req">—</strong></div>
+            </div>
+          </div>
+          <div class="hh-highlights" id="hh-blak-highlights">
+            <article class="hh-highlight">
+              <div class="hh-thumb" id="hh-blak-best-thumb"></div>
+              <div class="hh-best-copy">
+                <p class="hh-best-label">Best Win</p>
+                <p class="hh-best-slot" id="hh-blak-best">—</p>
+                <p class="hh-best-meta" id="hh-blak-best-meta">—</p>
+              </div>
+            </article>
+            <article class="hh-highlight" id="hh-blak-lucky-card">
+              <div class="hh-thumb" id="hh-blak-lucky-thumb"></div>
+              <div class="hh-best-copy">
+                <p class="hh-best-label">Lucky Win</p>
+                <p class="hh-best-slot" id="hh-blak-lucky">—</p>
+                <p class="hh-best-meta" id="hh-blak-lucky-meta">—</p>
+              </div>
+            </article>
           </div>
         </article>
         <div class="hh-vs" aria-hidden="true"><span>50</span></div>
@@ -46,25 +61,40 @@
             <h2>Viewers</h2>
             <span class="hh-lead is-hidden" id="hh-view-lead">Leading</span>
           </div>
-          <dl class="hh-stats">
-            <div><dt>Bonuses</dt><dd id="hh-view-count">0</dd></div>
-            <div><dt>Wagered</dt><dd id="hh-view-wagered">$0.00</dd></div>
-            <div><dt>Winnings</dt><dd id="hh-view-won">$0.00</dd></div>
-            <div><dt>Average</dt><dd id="hh-view-avg">—</dd></div>
-            <div><dt>P/L</dt><dd id="hh-view-pl">$0.00</dd></div>
-          </dl>
-          <div class="hh-best">
-            <div class="hh-thumb" id="hh-view-thumb"></div>
-            <div class="hh-best-copy">
-              <p class="hh-best-label">Best win</p>
-              <p class="hh-best-slot" id="hh-view-best">—</p>
-              <p class="hh-best-meta" id="hh-view-best-meta">—</p>
+          <div class="hh-stats">
+            <div class="hh-stat-col">
+              <div class="hh-stat"><span>Start</span><strong id="hh-view-start">$0.00</strong></div>
+              <div class="hh-stat"><span>Total Bonuses</span><strong id="hh-view-total">0</strong></div>
+              <div class="hh-stat"><span>Run Average</span><strong id="hh-view-run">—</strong></div>
             </div>
+            <div class="hh-stat-col">
+              <div class="hh-stat"><span>Winnings</span><strong id="hh-view-won">$0.00</strong></div>
+              <div class="hh-stat"><span>Remaining Bonuses</span><strong id="hh-view-remaining">0</strong></div>
+              <div class="hh-stat"><span>Req Average</span><strong id="hh-view-req">—</strong></div>
+            </div>
+          </div>
+          <div class="hh-highlights" id="hh-view-highlights">
+            <article class="hh-highlight">
+              <div class="hh-thumb" id="hh-view-best-thumb"></div>
+              <div class="hh-best-copy">
+                <p class="hh-best-label">Best Win</p>
+                <p class="hh-best-slot" id="hh-view-best">—</p>
+                <p class="hh-best-meta" id="hh-view-best-meta">—</p>
+              </div>
+            </article>
+            <article class="hh-highlight" id="hh-view-lucky-card">
+              <div class="hh-thumb" id="hh-view-lucky-thumb"></div>
+              <div class="hh-best-copy">
+                <p class="hh-best-label">Lucky Win</p>
+                <p class="hh-best-slot" id="hh-view-lucky">—</p>
+                <p class="hh-best-meta" id="hh-view-lucky-meta">—</p>
+              </div>
+            </article>
           </div>
           <p class="hh-queue" id="hh-view-queue">0 requests in chat</p>
         </article>
       </div>
     </div>
-    <script src="/js/bonus-hunt-50-50-overlay.js?v=bh5050obs2"></script>
+    <script src="/js/bonus-hunt-50-50-overlay.js?v=bh5050obs3"></script>
   </body>
 </html>

@@ -33,29 +33,42 @@ function initials(name) {
   );
 }
 
+function bonusMultiplier(bonus) {
+  if (Number.isFinite(Number(bonus?.multiplier))) return Number(bonus.multiplier);
+  const bet = Number(bonus?.bet);
+  if (!bet) return null;
+  return Number(bonus.payout || 0) / bet;
+}
+
 function sideStats(bonuses) {
   const list = Array.isArray(bonuses) ? bonuses : [];
   const opened = list.filter(
     (bonus) => bonus.status === "opened" && bonus.payout !== null && bonus.payout !== undefined
   );
-  const wagered = list.reduce((sum, bonus) => sum + Number(bonus.bet || 0), 0);
+  const pending = list.filter((bonus) => bonus.status !== "opened");
+  const start = list.reduce((sum, bonus) => sum + Number(bonus.bet || 0), 0);
   const won = opened.reduce((sum, bonus) => sum + Number(bonus.payout || 0), 0);
+  const pendingBet = pending.reduce((sum, bonus) => sum + Number(bonus.bet || 0), 0);
   const withX = opened.filter((bonus) => Number(bonus.bet) > 0);
-  const avg = withX.length
-    ? withX.reduce((sum, bonus) => sum + Number(bonus.payout || 0) / Number(bonus.bet), 0) /
-      withX.length
+  const runAvg = withX.length
+    ? withX.reduce((sum, bonus) => sum + Number(bonus.payout || 0) / Number(bonus.bet), 0) / withX.length
     : null;
-  const best = opened
-    .slice()
-    .sort((a, b) => Number(b.payout || 0) - Number(a.payout || 0))[0] || null;
+  const reqAvg = pendingBet > 0 ? Math.max(0, start - won) / pendingBet : null;
+  const best =
+    opened.slice().sort((a, b) => Number(b.payout || 0) - Number(a.payout || 0))[0] || null;
+  const lucky =
+    withX.slice().sort((a, b) => bonusMultiplier(b) - bonusMultiplier(a))[0] || null;
   return {
-    count: list.length,
-    opened: opened.length,
-    wagered,
+    start,
+    total: list.length,
+    remaining: pending.length,
     won,
-    profit: won - wagered,
-    avg,
+    runAvg,
+    reqAvg,
     best,
+    lucky,
+    profit: won - start,
+    opened: opened.length,
   };
 }
 
@@ -82,34 +95,37 @@ function renderThumb(container, bonus) {
   container.append(image);
 }
 
-function renderSide(prefix, stats) {
-  const count = document.getElementById(`${prefix}-count`);
-  const wagered = document.getElementById(`${prefix}-wagered`);
-  const won = document.getElementById(`${prefix}-won`);
-  const avg = document.getElementById(`${prefix}-avg`);
-  const profit = document.getElementById(`${prefix}-pl`);
-  const best = document.getElementById(`${prefix}-best`);
-  const meta = document.getElementById(`${prefix}-best-meta`);
-  if (count) {
-    count.textContent = stats.opened
-      ? `${stats.count} · ${stats.opened} open`
-      : String(stats.count);
-  }
-  if (wagered) wagered.textContent = money(stats.wagered);
-  if (won) won.textContent = money(stats.won);
-  if (avg) avg.textContent = multiplier(stats.avg);
-  if (profit) {
-    const sign = stats.profit > 0 ? "+" : "";
-    profit.textContent = `${sign}${money(stats.profit)}`;
-    profit.classList.toggle("is-up", stats.profit > 0);
-    profit.classList.toggle("is-down", stats.profit < 0);
-  }
-  renderThumb(document.getElementById(`${prefix}-thumb`), stats.best);
-  if (best) best.textContent = stats.best?.slot || "—";
-  if (meta) {
-    meta.textContent = stats.best
-      ? `${money(stats.best.payout ?? 0)} · ${multiplier(stats.best.multiplier)}`
-      : "—";
+function setText(id, value) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = value;
+}
+
+function renderHighlight(prefix, kind, bonus, metaText) {
+  renderThumb(document.getElementById(`${prefix}-${kind}-thumb`), bonus);
+  setText(`${prefix}-${kind}`, bonus?.slot || "—");
+  setText(`${prefix}-${kind}-meta`, bonus ? metaText(bonus) : "—");
+}
+
+function renderSide(prefix, stats, showLucky) {
+  setText(`${prefix}-start`, money(stats.start));
+  setText(`${prefix}-total`, String(stats.total));
+  setText(`${prefix}-run`, multiplier(stats.runAvg));
+  setText(`${prefix}-won`, money(stats.won));
+  setText(`${prefix}-remaining`, String(stats.remaining));
+  setText(`${prefix}-req`, multiplier(stats.reqAvg));
+  renderHighlight(prefix, "best", stats.best, (bonus) => {
+    return `${money(bonus.payout ?? 0)} (${money(bonus.bet)})`;
+  });
+  const luckyCard = document.getElementById(`${prefix}-lucky-card`);
+  const highlights = document.getElementById(`${prefix}-highlights`);
+  luckyCard?.classList.toggle("is-hidden", !showLucky);
+  highlights?.classList.toggle("is-single", !showLucky);
+  if (showLucky) {
+    renderHighlight(prefix, "lucky", stats.lucky, (bonus) => {
+      const line = `${multiplier(bonusMultiplier(bonus))} (${money(bonus.bet)})`;
+      const requester = String(bonus.requestedBy || "").trim();
+      return requester ? `${line} · by ${requester}` : line;
+    });
   }
 }
 
@@ -145,10 +161,11 @@ async function loadOverlay() {
     if (!huntResponse.ok) return;
     const hunt = await huntResponse.json();
     const bonuses = Array.isArray(hunt.bonuses) ? hunt.bonuses : [];
+    const showLucky = Boolean(hunt.hunt?.showHighestMulti);
     const blak = sideStats(bonuses.filter((bonus) => !String(bonus.requestedBy || "").trim()));
     const viewers = sideStats(bonuses.filter((bonus) => String(bonus.requestedBy || "").trim()));
-    renderSide("hh-blak", blak);
-    renderSide("hh-view", viewers);
+    renderSide("hh-blak", blak, showLucky);
+    renderSide("hh-view", viewers, showLucky);
     markLeader(blak, viewers);
     if (requestResponse.ok) {
       const data = await requestResponse.json();
