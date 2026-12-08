@@ -15437,15 +15437,11 @@ button.one-v-one-name:focus-visible {
 .bh5050-list {
   display: grid;
   gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bh5050-list {
   max-height: 32rem;
+  margin: 0;
+  padding: 0 0.15rem 0 0;
   overflow: auto;
-  padding-right: 0.15rem;
+  list-style: none;
 }
 
 .bh5050-row {
