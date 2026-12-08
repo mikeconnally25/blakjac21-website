@@ -15442,14 +15442,47 @@ button.one-v-one-name:focus-visible {
   list-style: none;
 }
 
+.bh5050-list {
+  max-height: 32rem;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
 .bh5050-row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
   gap: 0.65rem;
   align-items: center;
   padding: 0.45rem;
   border-radius: 0.7rem;
   background: rgba(8, 16, 28, 0.45);
+}
+
+.bh5050-row:has(> button) {
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+}
+
+.bh5050-thumb {
+  width: 2.6rem;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--accent-bright);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.bh5050-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bh5050-copy {
+  min-width: 0;
 }
 
 .bh5050-title {

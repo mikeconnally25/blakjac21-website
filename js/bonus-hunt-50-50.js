@@ -28,7 +28,7 @@ function isAdmin() {
 
 function thumb(name, url) {
   const logo = document.createElement("div");
-  logo.className = "one-v-one-logo";
+  logo.className = "bh5050-thumb";
   const initials = String(name || "Slot")
     .split(/\s+/)
     .slice(0, 2)
