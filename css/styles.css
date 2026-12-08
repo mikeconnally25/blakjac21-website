@@ -15460,7 +15460,7 @@ button.one-v-one-name:focus-visible {
 
 .bh5050-request-head,
 .bh5050-row.is-admin {
-  grid-template-columns: 2.4rem minmax(0, 1fr) 6.2rem auto;
+  grid-template-columns: 2.4rem minmax(0, 1fr) 7.4rem auto;
 }
 
 .bh5050-request-head {
@@ -15476,7 +15476,18 @@ button.one-v-one-name:focus-visible {
 }
 
 .bh5050-bet {
-  width: 6.2rem;
+  width: 7.4rem;
+}
+
+.bh5050-bet-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.bh5050-bet-input::-webkit-outer-spin-button,
+.bh5050-bet-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
 }
 
 .bh5050-bet .guess-input {
