@@ -12,6 +12,7 @@ function money(value) {
 }
 
 function multiplier(value) {
+  if (value === null || value === undefined || value === "") return "—";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
   return `${amount.toLocaleString("en-US", {

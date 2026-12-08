@@ -109,8 +109,9 @@ body {
 
 .hh-side {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 0.4rem;
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  gap: 0.45rem;
   min-height: 0;
   padding: 0.55rem 0.7rem 0.6rem;
   border-radius: 0.8rem;
