@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=altreview1" />
+  <link rel="stylesheet" href="/css/styles.css?v=affcount1" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -71,11 +71,20 @@
               Every player registered through Kick sign-in and tracked site activity.
             </p>
           </div>
-          <div class="accounts-hero-stat">
-            <span class="accounts-hero-stat-value" id="accounts-hero-count">0</span>
-            <div>
-              <p class="accounts-hero-stat-label">Registered</p>
-              <p class="accounts-hero-stat-copy">site users</p>
+          <div class="accounts-hero-stats">
+            <div class="accounts-hero-stat">
+              <span class="accounts-hero-stat-value" id="accounts-hero-count">0</span>
+              <div>
+                <p class="accounts-hero-stat-label">Registered</p>
+                <p class="accounts-hero-stat-copy">site users</p>
+              </div>
+            </div>
+            <div class="accounts-hero-stat">
+              <span class="accounts-hero-stat-value" id="accounts-hero-aff">0</span>
+              <div>
+                <p class="accounts-hero-stat-label">AFF</p>
+                <p class="accounts-hero-stat-copy">total verified</p>
+              </div>
             </div>
           </div>
         </div>
@@ -96,7 +105,10 @@
               <h2 class="accounts-title">Registered players</h2>
               <p class="accounts-subtitle">Sorted by most recent activity.</p>
             </div>
-            <span class="accounts-count-pill" id="accounts-count">0 registered</span>
+            <div class="accounts-count-pills">
+              <span class="accounts-count-pill" id="accounts-count">0 registered</span>
+              <span class="accounts-count-pill accounts-count-pill-aff" id="accounts-aff-count">0 AFF</span>
+            </div>
           </div>
 
           <p class="guess-status is-hidden" id="accounts-status" role="status" aria-live="polite"></p>
@@ -189,6 +201,6 @@
 
   <script src="/js/main.js?v=bh5050"></script>
   <script src="/js/auth.js?v=claim24h"></script>
-  <script src="/js/accounts.js?v=altreview1"></script>
+  <script src="/js/accounts.js?v=affcount1"></script>
 </body>
 </html>

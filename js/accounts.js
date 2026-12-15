@@ -57,14 +57,21 @@ function renderAccessState() {
 
 function updateAccountCounts(total, visible = total) {
   const heroCount = document.getElementById("accounts-hero-count");
+  const heroAff = document.getElementById("accounts-hero-aff");
   const countBadge = document.getElementById("accounts-count-badge");
   const countPill = document.getElementById("accounts-count");
+  const affPill = document.getElementById("accounts-aff-count");
   const searchResults = document.getElementById("accounts-search-results");
   const trimmedQuery = searchQuery.trim();
   const hasFilters = Boolean(trimmedQuery || filterAffOnly || filterSubOnly);
+  const affTotal = allUsers.filter((user) => Boolean(user.stakeCodeVerified)).length;
 
   if (heroCount) heroCount.textContent = String(total);
+  if (heroAff) heroAff.textContent = String(affTotal);
   if (countBadge) countBadge.textContent = String(total);
+  if (affPill) {
+    affPill.textContent = affTotal === 1 ? "1 AFF" : `${affTotal} AFF`;
+  }
 
   if (countPill) {
     countPill.textContent =

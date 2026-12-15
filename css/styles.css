@@ -3351,6 +3351,13 @@ button.one-v-one-name:focus-visible {
   font-size: 1rem;
 }
 
+.accounts-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
 .accounts-hero-stat {
   display: flex;
   align-items: center;
@@ -3522,6 +3529,13 @@ button.one-v-one-name:focus-visible {
   font-size: 0.92rem;
 }
 
+.accounts-count-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
 .accounts-count-pill {
   display: inline-flex;
   align-items: center;
@@ -3534,6 +3548,12 @@ button.one-v-one-name:focus-visible {
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
+}
+
+.accounts-count-pill-aff {
+  border-color: rgba(83, 252, 24, 0.28);
+  background: rgba(83, 252, 24, 0.12);
+  color: #9dff73;
 }
 
 .accounts-search-panel {
@@ -4147,9 +4167,9 @@ button.one-v-one-name:focus-visible {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .accounts-count-pill {
+  .accounts-count-pills {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-content: flex-start;
   }
 
   .accounts-entry-main {
