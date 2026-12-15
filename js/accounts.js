@@ -17,6 +17,13 @@ function formatDate(iso) {
   }).format(new Date(iso));
 }
 
+function isAltReviewHold(user) {
+  if (!user?.banned) return false;
+  const reason = String(user.banReason || "");
+  if (reason === "alt-review") return true;
+  return reason === "alt" && !user.banConfirmed;
+}
+
 function formatDateTime(iso) {
   if (!iso) {
     return "—";
@@ -200,7 +207,9 @@ function renderAltClusters() {
         : "accounts-alts-name is-blocked";
       name.textContent = user.isPrimary
         ? `${user.username} (primary)`
-        : `${user.username} (blocked)`;
+        : user.banConfirmed
+          ? `${user.username} (banned)`
+          : `${user.username} (review)`;
       names.append(name);
     });
 
@@ -211,6 +220,15 @@ function renderAltClusters() {
     }: ${(cluster.sharedIps || []).join(", ")}`;
 
     item.append(names, ips);
+    const reasons = (cluster.users || [])
+      .filter((entry) => !entry.isPrimary && entry.banDetail)
+      .map((entry) => `${entry.username}: ${entry.banDetail}`);
+    if (reasons.length) {
+      const why = document.createElement("p");
+      why.className = "accounts-alts-ips";
+      why.textContent = reasons.join(" ");
+      item.append(why);
+    }
     list.append(item);
   });
 }
@@ -251,9 +269,12 @@ function renderAccounts(users) {
 
   users.forEach((user, index) => {
     const item = document.createElement("li");
-    item.className = user.banned
-      ? "accounts-entry is-banned"
-      : "accounts-entry";
+    const reviewHold = isAltReviewHold(user);
+    item.className = reviewHold
+      ? "accounts-entry is-banned is-review"
+      : user.banned
+        ? "accounts-entry is-banned"
+        : "accounts-entry";
 
     const rank = document.createElement("span");
     rank.className = "accounts-entry-rank";
@@ -282,18 +303,22 @@ function renderAccounts(users) {
 
     if (Boolean(user.banned)) {
       const bannedBadge = document.createElement("span");
-      bannedBadge.className = "accounts-banned-badge";
-      bannedBadge.textContent =
-        String(user.banReason || "") === "alt" ? "ALT BANNED" : "BANNED";
-      bannedBadge.title = user.bannedAt
-        ? `${
-            String(user.banReason || "") === "alt"
-              ? "Permanently banned as an alt"
-              : "Banned"
-          } ${formatDateTime(user.bannedAt)}`
+      bannedBadge.className = reviewHold
+        ? "accounts-banned-badge is-review"
+        : "accounts-banned-badge";
+      bannedBadge.textContent = reviewHold
+        ? "REVIEW"
         : String(user.banReason || "") === "alt"
-          ? "Permanently banned as an alt"
-          : "This account is banned";
+          ? "ALT BANNED"
+          : "BANNED";
+      const banLabel = reviewHold
+        ? user.banDetail || "Temporarily banned until an admin confirms it"
+        : String(user.banReason || "") === "alt"
+          ? user.banDetail || "Permanently banned as an alt"
+          : "Banned";
+      bannedBadge.title = user.bannedAt
+        ? `${banLabel} ${formatDateTime(user.bannedAt)}`
+        : banLabel;
       badges.append(bannedBadge);
     }
 
@@ -333,10 +358,9 @@ function renderAccounts(users) {
         allUsers.find((entry) => entry.kickUserId === user.altPrimaryKickUserId)
           ?.username || "oldest account";
       altBadge.title = user.altSoftBlocked
-        ? `Soft-blocked similar-IP alt. Oldest eligible: ${primaryName}`
-        : `Primary in similar-IP cluster (eligible). Possible alts: ${(
-            user.possibleAlts || []
-          )
+        ? user.banDetail ||
+          `Temporarily banned until an admin confirms it. Oldest account: ${primaryName}`
+        : `Oldest account in this group. Possible alts: ${(user.possibleAlts || [])
             .map((alt) => alt.username)
             .join(", ")}`;
       badges.append(altBadge);
@@ -372,13 +396,31 @@ function renderAccounts(users) {
         ? "btn btn-sm btn-primary accounts-ban-toggle"
         : "btn btn-sm btn-outline accounts-ban-toggle";
       banToggle.textContent = user.banned ? "Unban" : "Ban";
-      banToggle.title = user.banned
-        ? "Unban this account and stop it from being flagged as an alt"
-        : "Block this account from signing in";
+      banToggle.title = reviewHold
+        ? "Clear this review and stop the account from being flagged as an alt"
+        : user.banned
+          ? "Unban this account and stop it from being flagged as an alt"
+          : "Block this account from signing in";
       banToggle.addEventListener("click", () => {
         void setAccountBanned(user.kickUserId, !user.banned, banToggle);
       });
       nameRow.append(banToggle);
+
+      if (reviewHold) {
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "btn btn-sm btn-outline accounts-ban-toggle";
+        confirmBtn.textContent = "Confirm ban";
+        confirmBtn.title = user.banDetail
+          ? `Make this ban permanent. ${user.banDetail}`
+          : "Make this alt ban permanent";
+        confirmBtn.addEventListener("click", () => {
+          void setAccountBanned(user.kickUserId, true, confirmBtn, {
+            confirmAlt: true,
+          });
+        });
+        nameRow.append(confirmBtn);
+      }
 
       if (!user.banned) {
         const removeBtn = document.createElement("button");
@@ -509,12 +551,20 @@ function renderAccounts(users) {
         allUsers.find((entry) => entry.kickUserId === user.altPrimaryKickUserId)
           ?.username || "oldest account";
       let status;
-      if (user.banned && String(user.banReason || "") === "alt") {
-        status = `Permanently banned as an alt of ${primaryName}. Cannot sign in again.`;
+      if (isAltReviewHold(user)) {
+        status = user.banDetail
+          ? `Temporarily banned until an admin confirms it. ${user.banDetail}`
+          : `Temporarily banned until an admin confirms it. Possible alt of ${primaryName}.`;
+      } else if (user.banned && String(user.banReason || "") === "alt") {
+        status = user.banDetail
+          ? `Permanently banned as an alt of ${primaryName}. ${user.banDetail}`
+          : `Permanently banned as an alt of ${primaryName}. Cannot sign in again.`;
       } else if (user.altExempt) {
         status = "This account will not be flagged as an alt.";
       } else if (user.altSoftBlocked) {
-        status = `Alt of ${primaryName} — will be auto-banned.`;
+        status = user.banDetail
+          ? `Possible alt of ${primaryName}. ${user.banDetail}`
+          : `Possible alt of ${primaryName}.`;
       } else {
         status = "Primary account — eligible to win giveaways and podium.";
       }
@@ -684,16 +734,23 @@ async function setAccountAffGranted(kickUserId, granted, button) {
   }
 }
 
-async function setAccountBanned(kickUserId, banned, button) {
+async function setAccountBanned(kickUserId, banned, button, options = {}) {
+  const confirmAlt = Boolean(options.confirmAlt);
   if (button) button.disabled = true;
-  setAccountsStatus(banned ? "Banning account..." : "Unbanning account...");
+  setAccountsStatus(
+    confirmAlt ? "Confirming ban..." : banned ? "Banning account..." : "Unbanning account..."
+  );
 
   try {
     const response = await fetch("/api/users/ban", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kickUserId, banned }),
+      body: JSON.stringify({
+        kickUserId,
+        banned: confirmAlt ? true : banned,
+        confirmAlt,
+      }),
     });
 
     let data = {};
@@ -717,9 +774,11 @@ async function setAccountBanned(kickUserId, banned, button) {
     allUsers = data.users || [];
     altClusters = data.altClusters || [];
     setAccountsStatus(
-      banned
-        ? "Account banned."
-        : "Account unbanned. It will not be flagged as an alt.",
+      confirmAlt
+        ? "Ban confirmed. This account stays banned."
+        : banned
+          ? "Account banned."
+          : "Account unbanned. It will not be flagged as an alt.",
       "success"
     );
     renderFilteredAccounts();
