@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="BLAKJAC21 admin desk." />
+  <title>Admin | BLAKJAC21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=admindesk1" />
+  <link rel="stylesheet" href="/css/admin.css?v=admindesk1" />
+</head>
+<body class="admin-desk">
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="header" id="top">
+    <nav class="nav container">
+      <a href="/" class="logo">
+        <img src="/images/logo.png" alt="" class="logo-image" width="50" height="50" />
+        <span class="logo-text">Blakjac<span class="accent">21</span></span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <ul class="nav-links">
+        <li><a href="/#watch">Watch</a></li>
+        <li><a href="/#menu">Menu</a></li>
+        <li><a href="/#house-games">House Games</a></li>
+        <li><a href="/#links">Links</a></li>
+        <li>
+          <div class="auth-panel" id="auth-panel">
+            <div class="auth-guest" id="auth-guest">
+              <a href="/api/auth/login" class="btn btn-sm btn-kick">Sign in with Kick</a>
+            </div>
+            <div class="auth-member is-hidden" id="auth-member">
+              <div class="auth-user">
+                <img id="auth-avatar" class="auth-avatar is-hidden" alt="" width="32" height="32" />
+                <span id="auth-username" class="auth-username"></span>
+                <span id="auth-admin-badge" class="auth-admin-badge is-hidden">Admin</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="auth-logout">Sign out</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="auth-toast is-hidden" id="auth-toast" role="status" aria-live="polite"></div>
+
+    <section class="section page-section">
+      <div class="admin-shell">
+        <a href="/" class="back-link">← Public site</a>
+
+        <header class="admin-hero">
+          <p class="admin-kicker">Encrypted desk</p>
+          <h1 class="admin-title">Admin</h1>
+          <p class="admin-copy">
+            This page is separate from the public site. It stays locked until the admin key is accepted.
+          </p>
+        </header>
+
+        <section class="admin-lock" id="admin-locked" aria-labelledby="admin-lock-title">
+          <div class="admin-lock-card">
+            <h2 id="admin-lock-title">Locked</h2>
+            <p class="admin-copy" id="admin-lock-copy">Checking access…</p>
+            <p class="admin-copy" id="admin-lock-signin">
+              <a href="/api/auth/login?returnTo=%2Fadmin%2F">Sign in with Kick</a>
+            </p>
+            <form class="admin-key-form is-hidden" id="admin-key-form">
+              <label class="guess-label" for="admin-desk-key">Admin key</label>
+              <input class="guess-input" id="admin-desk-key" type="password" maxlength="200" autocomplete="current-password" spellcheck="false" required />
+              <p class="admin-error is-hidden" id="admin-key-error" role="alert"></p>
+              <button type="submit" class="btn btn-sm btn-primary" id="admin-key-submit">Unlock desk</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="admin-board is-hidden" id="admin-open" aria-labelledby="admin-open-title">
+          <h2 id="admin-open-title">Desk</h2>
+          <div class="admin-board-grid">
+            <a class="admin-tile" href="/accounts/">
+              <span class="admin-tile-label">People</span>
+              <strong>Accounts</strong>
+              <span>Bans, AFF, UncCoins, and alt review.</span>
+            </a>
+            <a class="admin-tile" href="/commands/">
+              <span class="admin-tile-label">Chat</span>
+              <strong>Commands</strong>
+              <span>Edit the Kick chat replies.</span>
+            </a>
+            <a class="admin-tile" href="/store/">
+              <span class="admin-tile-label">Rewards</span>
+              <strong>Store</strong>
+              <span>Award UncCoins and fulfill redemptions.</span>
+            </a>
+            <a class="admin-tile" href="/bonus-hunt/">
+              <span class="admin-tile-label">Stream</span>
+              <strong>Bonus hunt</strong>
+              <span>Add bonuses and run the hunt.</span>
+            </a>
+            <a class="admin-tile" href="/bonus-hunt-50-50/">
+              <span class="admin-tile-label">Stream</span>
+              <strong>50/50</strong>
+              <span>Blakjac21 side and viewer requests.</span>
+            </a>
+            <a class="admin-tile" href="/giveaways/">
+              <span class="admin-tile-label">Stream</span>
+              <strong>Giveaways</strong>
+              <span>Open, draw, and close giveaways.</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-text">BLAKJAC<span class="accent">21</span></span>
+        <p>Admin desk. Not part of the public site.</p>
+      </div>
+      <p class="copyright">&copy; <span id="year"></span> BLAKJAC21. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js?v=bh5050"></script>
+  <script src="/js/auth.js?v=admindesk1"></script>
+  <script src="/js/admin.js?v=admindesk1"></script>
+</body>
+</html>

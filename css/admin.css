@@ -1,0 +1,165 @@
+/* Admin desk. Separate from the public cyan site. */
+body.admin-desk {
+  --bg: #110e0b;
+  --bg-elevated: #1c1611;
+  --bg-card: #241c16;
+  --bg-card-rich: linear-gradient(155deg, rgba(36, 28, 22, 0.96), rgba(14, 11, 8, 0.94));
+  --border: rgba(232, 168, 74, 0.22);
+  --border-strong: rgba(255, 208, 137, 0.5);
+  --text: #fff6ea;
+  --text-muted: #b5a08a;
+  --accent: #e8a84a;
+  --accent-bright: #ffd089;
+  --accent-dim: rgba(232, 168, 74, 0.16);
+  --teal: #3a2612;
+  --teal-deep: #120e0a;
+  --heading-gradient: linear-gradient(115deg, #fff6ea 8%, #ffd089 48%, #e8a84a 100%);
+  --surface-glow: radial-gradient(circle, rgba(232, 168, 74, 0.18), transparent 68%);
+  background:
+    radial-gradient(ellipse 70% 40% at 100% 0%, rgba(232, 168, 74, 0.08), transparent 50%),
+    var(--bg);
+}
+
+body.admin-desk .header {
+  border-bottom-color: rgba(232, 168, 74, 0.2);
+  background: rgba(17, 14, 11, 0.92);
+}
+
+body.admin-desk .logo-text::after {
+  content: "Admin";
+  margin-left: 0.55rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 74, 0.45);
+  color: #ffd089;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.admin-shell {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+.admin-hero {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.4rem 1.5rem 1.35rem;
+  border-radius: calc(var(--radius) + 4px);
+  border: 1px solid rgba(232, 168, 74, 0.28);
+  background:
+    linear-gradient(160deg, rgba(232, 168, 74, 0.12), transparent 42%),
+    rgba(20, 16, 12, 0.9);
+}
+
+.admin-kicker {
+  margin: 0;
+  color: #ffd089;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.admin-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7vw, 4.4rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--heading-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.admin-copy {
+  margin: 0.35rem 0 0;
+  max-width: 38rem;
+  color: var(--text-muted);
+}
+
+.admin-lock,
+.admin-board {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.admin-lock-card {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 28rem;
+  padding: 1.2rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(232, 168, 74, 0.24);
+  background: rgba(20, 16, 12, 0.88);
+}
+
+.admin-lock-card h2,
+.admin-board h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-key-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-tile {
+  display: grid;
+  gap: 0.3rem;
+  min-height: 8.5rem;
+  padding: 1rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(232, 168, 74, 0.22);
+  background: rgba(28, 22, 17, 0.9);
+}
+
+.admin-tile:hover {
+  border-color: rgba(255, 208, 137, 0.55);
+}
+
+.admin-tile-label {
+  color: #ffd089;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-tile strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.admin-tile span {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.admin-error {
+  margin: 0;
+  color: #ffb4a8;
+  font-size: 0.88rem;
+}

@@ -110,6 +110,24 @@ window.createStakeCopyButton = function createStakeCopyButton(username, classNam
   return bindStakeCopy(button, name);
 };
 
+function ensureAdminDeskLink() {
+  if (document.getElementById("admin-nav-desk")) return;
+  const links = document.querySelector(".nav-links");
+  if (!links) return;
+
+  const item = document.createElement("li");
+  item.id = "admin-nav-desk";
+  item.className = "is-hidden";
+  const link = document.createElement("a");
+  link.href = "/admin/";
+  link.textContent = "Admin";
+  item.append(link);
+
+  const authItem = links.querySelector(".auth-panel")?.closest("li");
+  if (authItem) links.insertBefore(item, authItem);
+  else links.append(item);
+}
+
 function ensureAdminKeyButton() {
   if (document.getElementById("auth-admin-key")) return;
   const authUser = document.querySelector(".auth-user");
@@ -402,6 +420,10 @@ function renderAuthState(user) {
     document
       .getElementById("auth-admin-key")
       ?.classList.toggle("is-hidden", !(user.adminEligible && !user.isAdmin));
+    ensureAdminDeskLink();
+    document
+      .getElementById("admin-nav-desk")
+      ?.classList.toggle("is-hidden", !user.isAdmin);
     if (adminAccountsNav) {
       adminAccountsNav.classList.toggle("is-hidden", !user.isAdmin);
     }
@@ -441,6 +463,7 @@ function renderAuthState(user) {
     guest.classList.remove("is-hidden");
     member.classList.add("is-hidden");
     document.getElementById("auth-admin-key")?.classList.add("is-hidden");
+    document.getElementById("admin-nav-desk")?.classList.add("is-hidden");
     hideAdminKeyModal();
     if (adminAccountsNav) adminAccountsNav.classList.add("is-hidden");
     if (adminCommandsNav) adminCommandsNav.classList.add("is-hidden");
