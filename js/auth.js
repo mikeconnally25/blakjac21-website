@@ -110,6 +110,117 @@ window.createStakeCopyButton = function createStakeCopyButton(username, classNam
   return bindStakeCopy(button, name);
 };
 
+function ensureAdminKeyButton() {
+  if (document.getElementById("auth-admin-key")) return;
+  const authUser = document.querySelector(".auth-user");
+  if (!authUser) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "auth-admin-key";
+  button.className = "btn btn-sm btn-outline is-hidden";
+  button.textContent = "Admin key";
+  button.title = "Enter the admin key";
+  button.addEventListener("click", () => showAdminKeyModal());
+  authUser.append(button);
+}
+
+function ensureAdminKeyModal() {
+  if (document.getElementById("admin-key-modal")) return;
+
+  const modal = document.createElement("div");
+  modal.id = "admin-key-modal";
+  modal.className = "stake-link-modal is-hidden";
+  modal.innerHTML = `
+    <div class="stake-link-backdrop" data-admin-key-close aria-hidden="true"></div>
+    <div class="stake-link-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-key-title">
+      <p class="stake-link-eyebrow">Admin</p>
+      <h2 class="stake-link-title" id="admin-key-title">Enter the admin key</h2>
+      <p class="stake-link-copy">
+        Admin tools stay locked until this key is accepted. It is checked on the server and is not stored in the page.
+      </p>
+      <form class="stake-link-form" id="admin-key-form">
+        <label class="guess-label" for="admin-key-input">Admin key</label>
+        <div class="guess-input-row">
+          <input
+            class="guess-input"
+            id="admin-key-input"
+            name="key"
+            type="password"
+            maxlength="200"
+            autocomplete="current-password"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <p class="stake-link-error is-hidden" id="admin-key-error" role="alert"></p>
+        <div class="stake-link-actions">
+          <button type="button" class="btn btn-sm btn-outline" data-admin-key-close>Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary" id="admin-key-submit">Unlock</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.append(modal);
+  modal.querySelector("#admin-key-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submitAdminKey();
+  });
+  modal.querySelectorAll("[data-admin-key-close]").forEach((el) => {
+    el.addEventListener("click", () => hideAdminKeyModal());
+  });
+}
+
+function hideAdminKeyModal() {
+  document.getElementById("admin-key-modal")?.classList.add("is-hidden");
+  const error = document.getElementById("admin-key-error");
+  if (error) {
+    error.textContent = "";
+    error.classList.add("is-hidden");
+  }
+}
+
+function showAdminKeyModal() {
+  ensureAdminKeyModal();
+  const modal = document.getElementById("admin-key-modal");
+  modal?.classList.remove("is-hidden");
+  document.getElementById("admin-key-input")?.focus();
+}
+
+async function submitAdminKey() {
+  const input = document.getElementById("admin-key-input");
+  const submit = document.getElementById("admin-key-submit");
+  const error = document.getElementById("admin-key-error");
+  const key = String(input?.value || "");
+  if (submit) submit.disabled = true;
+  try {
+    const response = await fetch("/api/auth/admin-key", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (error) {
+        error.textContent = data.error || "That key was not accepted.";
+        error.classList.remove("is-hidden");
+      }
+      return;
+    }
+    if (input) input.value = "";
+    hideAdminKeyModal();
+    await loadAuthState();
+  } catch {
+    if (error) {
+      error.textContent = "Could not check the admin key.";
+      error.classList.remove("is-hidden");
+    }
+  } finally {
+    if (submit) submit.disabled = false;
+  }
+}
+
 function ensureStakeLinkModal() {
   if (document.getElementById("stake-link-modal")) {
     return;
@@ -287,6 +398,10 @@ function renderAuthState(user) {
     if (usernameEl) usernameEl.textContent = user.username;
     if (gameUsername) gameUsername.textContent = user.username;
     if (adminBadge) adminBadge.classList.toggle("is-hidden", !user.isAdmin);
+    ensureAdminKeyButton();
+    document
+      .getElementById("auth-admin-key")
+      ?.classList.toggle("is-hidden", !(user.adminEligible && !user.isAdmin));
     if (adminAccountsNav) {
       adminAccountsNav.classList.toggle("is-hidden", !user.isAdmin);
     }
@@ -325,6 +440,8 @@ function renderAuthState(user) {
   } else {
     guest.classList.remove("is-hidden");
     member.classList.add("is-hidden");
+    document.getElementById("auth-admin-key")?.classList.add("is-hidden");
+    hideAdminKeyModal();
     if (adminAccountsNav) adminAccountsNav.classList.add("is-hidden");
     if (adminCommandsNav) adminCommandsNav.classList.add("is-hidden");
     if (stakeBadge) stakeBadge.classList.add("is-hidden");
