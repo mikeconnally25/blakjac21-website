@@ -326,6 +326,20 @@ function showStakeLinkModal({ forceReset = false } = {}) {
   }
 }
 
+function maybeShowAdminKeyPrompt(user) {
+  if (!user?.adminEligible || user.isAdmin) {
+    if (!user?.adminEligible) hideAdminKeyModal();
+    return;
+  }
+
+  const stakeModal = document.getElementById("stake-link-modal");
+  if (stakeModal && !stakeModal.classList.contains("is-hidden")) return;
+
+  const modal = document.getElementById("admin-key-modal");
+  if (modal && !modal.classList.contains("is-hidden")) return;
+  showAdminKeyModal();
+}
+
 function maybeShowStakeLinkPrompt(user) {
   const params = new URLSearchParams(window.location.search);
   const justAuthed =
@@ -494,6 +508,7 @@ function renderAuthState(user) {
   }
 
   maybeShowStakeLinkPrompt(user);
+  maybeShowAdminKeyPrompt(user);
 }
 
 function initStakeBadge() {
