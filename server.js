@@ -69,6 +69,7 @@ import {
   handleStakeAffiliateTracking,
   handleStakeDepositLeaderboard,
 } from "./lib/stake-affiliate-postback-handlers.js";
+import { handleAdminStreamOverlays } from "./lib/admin-overlay-handlers.js";
 import {
   handleUsersList,
   handleStakeLink,
@@ -86,6 +87,7 @@ import {
   handleGiveawayStatus,
   handleGiveawayToggle,
   handleActiveChatterRoll,
+  handleActiveChattersPublic,
 } from "./lib/giveaway-handlers.js";
 import {
   handleWeeklyRaffleClearWinner,
@@ -283,6 +285,9 @@ app.post("/api/stake/affiliate-postback", (req, res) =>
 app.get("/api/stake/affiliate-tracking", (req, res) =>
   handleStakeAffiliateTracking(req, res)
 );
+app.get("/api/admin/stream-overlays", (req, res) =>
+  handleAdminStreamOverlays(req, res)
+);
 app.get("/api/stake/deposit-leaderboard", (req, res) =>
   handleStakeDepositLeaderboard(req, res)
 );
@@ -458,6 +463,9 @@ app.post("/api/giveaways/entries/clear", (req, res) =>
 app.post("/api/giveaways/reveal", (req, res) => handleGiveawayReveal(req, res));
 app.post("/api/giveaways/active-chatter/roll", (req, res) =>
   handleActiveChatterRoll(req, res)
+);
+app.get("/api/giveaways/active-chatters", (req, res) =>
+  handleActiveChattersPublic(req, res)
 );
 app.get("/api/weekly-raffles/status", (req, res) =>
   handleWeeklyRaffleStatus(req, res)

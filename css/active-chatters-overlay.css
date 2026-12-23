@@ -1,0 +1,205 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+  color: #eef6fb;
+  -webkit-font-smoothing: antialiased;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.ac-overlay {
+  --accent: #58c9f3;
+  --accent-bright: #7ed8ff;
+  --text-muted: #8ba4b6;
+  --font-display: "Teko", sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 22rem;
+  padding: 1rem 1.1rem 1.15rem 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(88, 201, 243, 0.18);
+  background: linear-gradient(155deg, #121f2b, #060c12);
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ac-overlay::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #7ed8ff, rgba(88, 201, 243, 0.15));
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ac-overlay-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.ac-overlay-eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.ac-overlay-title {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(115deg, #eef6fb 10%, #7ed8ff 55%, #58c9f3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ac-overlay-count {
+  flex-shrink: 0;
+  min-width: 2.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  color: #061018;
+  background: linear-gradient(135deg, #7ed8ff, #58c9f3);
+}
+
+.ac-overlay-window {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  position: relative;
+  z-index: 2;
+}
+
+.ac-overlay-viewport {
+  position: relative;
+  height: 15.5rem;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.ac-overlay-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.25rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ac-overlay-fade-top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 18, 0.95), transparent);
+}
+
+.ac-overlay-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(6, 12, 18, 0.95), transparent);
+}
+
+.ac-overlay-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  will-change: transform;
+}
+
+.ac-overlay-track.is-scrolling {
+  animation: ac-scroll var(--ac-scroll-duration, 28s) linear infinite;
+}
+
+.ac-overlay-track.is-scrolling:hover {
+  animation-play-state: paused;
+}
+
+@keyframes ac-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.ac-overlay-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.42rem 0.15rem;
+  border-bottom: 1px solid rgba(88, 201, 243, 0.08);
+}
+
+.ac-overlay-rank {
+  flex-shrink: 0;
+  width: 1.65rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: right;
+}
+
+.ac-overlay-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-overlay-empty {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}

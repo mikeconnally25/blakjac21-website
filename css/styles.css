@@ -4758,6 +4758,24 @@ button.one-v-one-name:focus-visible {
   font-size: 0.95rem;
 }
 
+.giveaways-card-meta {
+  position: relative;
+  z-index: 1;
+  margin: -0.35rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.giveaways-card-meta a {
+  color: var(--accent-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.giveaways-card-meta a:hover {
+  text-decoration: underline;
+}
+
 .giveaways-open {
   position: relative;
   z-index: 1;

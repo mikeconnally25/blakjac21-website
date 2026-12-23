@@ -193,3 +193,97 @@ body.admin-desk .logo-text::after {
   color: #ffb4a8;
   font-size: 0.88rem;
 }
+
+.admin-overlay-catalog {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.admin-overlay-group-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd089;
+}
+
+.admin-overlay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.85rem;
+}
+
+.admin-overlay-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(232, 168, 74, 0.22);
+  background: rgba(28, 22, 17, 0.92);
+}
+
+.admin-overlay-card-category {
+  margin: 0;
+  color: #ffd089;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-overlay-card-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.admin-overlay-card-copy {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.admin-overlay-card-size {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.admin-overlay-card-label {
+  margin-top: 0.15rem;
+}
+
+.admin-overlay-url-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.admin-overlay-url {
+  flex: 1 1 12rem;
+  min-height: 2.6rem;
+  margin-top: 0;
+  font-size: 0.76rem;
+}
+
+.admin-overlay-copy-status {
+  margin: 0;
+  min-height: 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.admin-overlay-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}

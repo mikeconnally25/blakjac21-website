@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Active Chatters Overlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Teko:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/active-chatters-overlay.css?v=activechatov1" />
+  </head>
+  <body>
+    <div class="ac-overlay" id="ac-overlay">
+      <header class="ac-overlay-header">
+        <div>
+          <p class="ac-overlay-eyebrow">BLAKJAC21</p>
+          <h1 class="ac-overlay-title">Active chatters</h1>
+        </div>
+        <span class="ac-overlay-count" id="ac-count">0</span>
+      </header>
+      <p class="ac-overlay-window" id="ac-window">Last 5 min</p>
+
+      <div class="ac-overlay-viewport" id="ac-viewport" aria-label="Active chatters">
+        <div class="ac-overlay-fade ac-overlay-fade-top" aria-hidden="true"></div>
+        <div class="ac-overlay-fade ac-overlay-fade-bottom" aria-hidden="true"></div>
+        <ol class="ac-overlay-track" id="ac-track"></ol>
+      </div>
+
+      <p class="ac-overlay-empty is-hidden" id="ac-empty">Waiting for chat…</p>
+    </div>
+
+    <script src="/js/active-chatters-overlay.js?v=activechatov1"></script>
+  </body>
+</html>
