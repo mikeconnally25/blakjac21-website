@@ -65,6 +65,10 @@ import {
 } from "./lib/guess-handlers.js";
 import { handleLeaderboardGet } from "./lib/leaderboard-handlers.js";
 import {
+  handleStakeAffiliatePostback,
+  handleStakeAffiliateTracking,
+} from "./lib/stake-affiliate-postback-handlers.js";
+import {
   handleUsersList,
   handleStakeLink,
   handleUserAffGrant,
@@ -268,6 +272,15 @@ app.get("/api/kick/bot/status", (req, res) => handleKickBotStatus(req, res));
 app.get("/api/kick/credentials-check", (req, res) => handleKickCredentialsCheck(req, res));
 app.get("/api/kick/setup-status", (req, res) => handleKickSetupStatus(req, res));
 app.get("/api/leaderboard", (req, res) => handleLeaderboardGet(req, res));
+app.get("/api/stake/affiliate-postback", (req, res) =>
+  handleStakeAffiliatePostback(req, res)
+);
+app.post("/api/stake/affiliate-postback", (req, res) =>
+  handleStakeAffiliatePostback(req, res)
+);
+app.get("/api/stake/affiliate-tracking", (req, res) =>
+  handleStakeAffiliateTracking(req, res)
+);
 app.get("/api/users", (req, res) => handleUsersList(req, res));
 app.post("/api/users/link-stake", (req, res) => handleStakeLink(req, res));
 app.post("/api/users/aff-grant", (req, res) => handleUserAffGrant(req, res));

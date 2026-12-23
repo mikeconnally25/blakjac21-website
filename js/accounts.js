@@ -597,6 +597,19 @@ function renderAccounts(users) {
         user.stakeLinkedAt ? formatDate(user.stakeLinkedAt) : "Not linked"
       )
     );
+    if (user.stakeTracking?.depositCount > 0) {
+      meta.append(
+        createMetaItem(
+          "AFF deposits",
+          `${user.stakeTracking.depositCount.toLocaleString()} · $${Number(
+            user.stakeTracking.depositTotalUsd || 0
+          ).toLocaleString(undefined, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          })}`
+        )
+      );
+    }
 
     const details = document.createElement("details");
     details.className = "accounts-login-details";

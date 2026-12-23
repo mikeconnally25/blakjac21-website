@@ -61,6 +61,56 @@ document.getElementById("admin-key-form")?.addEventListener("submit", (event) =>
   void submitDeskKey(event);
 });
 
+async function loadStakeTracking(user) {
+  const panel = document.getElementById("admin-stake-tracking");
+  const urlField = document.getElementById("admin-stake-postback-url");
+  const stats = document.getElementById("admin-stake-tracking-stats");
+  const error = document.getElementById("admin-stake-tracking-error");
+  if (!panel || !user?.isAdmin) return;
+
+  try {
+    const response = await fetch("/api/stake/affiliate-tracking", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load Stake tracking.");
+    }
+
+    error?.classList.add("is-hidden");
+    if (data.postbackUrl && urlField) {
+      urlField.value = data.postbackUrl;
+      urlField.classList.remove("is-hidden");
+    } else if (urlField) {
+      urlField.classList.add("is-hidden");
+      if (error) {
+        error.textContent =
+          "Set STAKE_AFFILIATE_POSTBACK_SECRET in Vercel, redeploy, then refresh this page.";
+        error.classList.remove("is-hidden");
+      }
+    }
+
+    if (stats) {
+      const last = data.recentEvents?.[0];
+      const lastLine = last
+        ? ` Last event: ${last.eventType} · ${last.username} · $${Number(last.amount || 0).toLocaleString()}.`
+        : " No postbacks received yet.";
+      stats.textContent = `${data.eventCount || 0} events · ${data.trackedPlayers || 0} players tracked.${lastLine}`;
+      stats.classList.remove("is-hidden");
+    }
+  } catch (err) {
+    if (error) {
+      error.textContent = err.message || "Could not load Stake tracking.";
+      error.classList.remove("is-hidden");
+    }
+  }
+}
+
 window.addEventListener("auth:change", (event) => {
-  setDesk(event.detail?.user || null);
+  const user = event.detail?.user || null;
+  setDesk(user);
+  if (user?.isAdmin) {
+    void loadStakeTracking(user);
+  }
 });
