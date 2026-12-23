@@ -18,6 +18,11 @@ let uncFirstPaint = true;
 let uncLoadedOnce = false;
 let uncLastSignature = "";
 
+let depositEntries = [];
+let depositLoadedOnce = false;
+let depositPollTimer = null;
+let depositLastSignature = "";
+
 const PERIOD_LENGTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 const PRIZE_BY_RANK = {
@@ -899,8 +904,148 @@ document.getElementById("unc-filter")?.addEventListener("input", (event) => {
   applyUncFilter();
 });
 
+function setDepositLeaderboardVisible(visible) {
+  const panel = document.getElementById("lb-admin-deposits");
+  if (!panel) return;
+  panel.classList.toggle("is-hidden", !visible);
+  panel.hidden = !visible;
+  if (visible) {
+    void loadDepositLeaderboard();
+    scheduleDepositLeaderboardPolling();
+  } else if (depositPollTimer) {
+    clearInterval(depositPollTimer);
+    depositPollTimer = null;
+  }
+}
+
+function setDepositStatus(message, tone = "") {
+  const status = document.getElementById("lb-deposit-status");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("is-hidden", !message);
+  status.classList.toggle("is-error", tone === "error");
+}
+
+function depositSignature(data) {
+  return JSON.stringify(data?.entries || []);
+}
+
+function createDepositStanding(entry, index) {
+  const item = document.createElement("li");
+  item.className = `lb-item lb-deposit-item place-${Math.min(entry.rank, 4)}`;
+  if (isCurrentUser(entry.username)) item.classList.add("is-you");
+
+  const row = document.createElement("div");
+  row.className = "lb-deposit-row";
+
+  const rank = document.createElement("span");
+  rank.className = "lb-rank";
+  rank.textContent = String(entry.rank).padStart(2, "0");
+
+  const player = document.createElement("span");
+  player.className = "lb-deposit-player";
+
+  const name = document.createElement("span");
+  name.className = "lb-deposit-name";
+  name.textContent = maskUsername(entry.username);
+  if (isCurrentUser(entry.username)) {
+    const you = document.createElement("span");
+    you.className = "lb-you";
+    you.textContent = "You";
+    name.append(you);
+  }
+
+  const meta = document.createElement("span");
+  meta.className = "lb-deposit-meta";
+  const count = Number(entry.depositCount) || 0;
+  meta.textContent =
+    count === 1 ? "1 deposit" : `${count.toLocaleString()} deposits`;
+
+  player.append(name, meta);
+
+  const amount = document.createElement("span");
+  amount.className = "lb-deposit-amount";
+  paintAmount(amount, entry.depositTotalUsd);
+
+  row.append(rank, player, amount);
+  item.append(row);
+  if (index < 10) {
+    item.classList.add("is-entering");
+    item.style.setProperty("--enter-delay", `${index * 40}ms`);
+  }
+  return item;
+}
+
+function renderDepositLeaderboard(data) {
+  const list = document.getElementById("lb-deposit-list");
+  const empty = document.getElementById("lb-deposit-empty");
+  const head = document.getElementById("lb-deposit-table-head");
+  const updated = document.getElementById("lb-deposit-updated");
+  if (!list || !empty) return;
+
+  const entries = Array.isArray(data?.entries) ? data.entries : [];
+  depositEntries = entries;
+  list.replaceChildren();
+
+  const hasEntries = entries.length > 0;
+  empty.classList.toggle("is-hidden", hasEntries);
+  head?.classList.toggle("is-hidden", !hasEntries);
+  list.classList.toggle("is-hidden", !hasEntries);
+
+  entries.forEach((entry, index) => {
+    list.append(createDepositStanding(entry, index));
+  });
+
+  if (updated) {
+    updated.textContent = formatUpdated(data?.updatedAt);
+  }
+}
+
+async function loadDepositLeaderboard({ quiet = false } = {}) {
+  if (!currentUser?.isAdmin) return;
+  if (!quiet) setDepositStatus("Loading deposit leaderboard…");
+
+  try {
+    const response = await fetch("/api/stake/deposit-leaderboard", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load deposit leaderboard.");
+    }
+
+    const signature = depositSignature(data);
+    if (signature !== depositLastSignature) {
+      depositLastSignature = signature;
+      renderDepositLeaderboard(data);
+    }
+
+    depositLoadedOnce = true;
+    setDepositStatus("");
+  } catch (error) {
+    if (!depositLoadedOnce) {
+      renderDepositLeaderboard({ entries: [] });
+    }
+    if (!quiet || !depositLoadedOnce) {
+      setDepositStatus(error.message || "Could not load deposit leaderboard.", "error");
+    }
+  }
+}
+
+function scheduleDepositLeaderboardPolling() {
+  if (depositPollTimer) clearInterval(depositPollTimer);
+  if (!currentUser?.isAdmin) return;
+
+  depositPollTimer = setInterval(() => {
+    if (document.hidden) return;
+    void loadDepositLeaderboard({ quiet: true });
+  }, 30000);
+}
+
 window.addEventListener("auth:change", (event) => {
   currentUser = event.detail?.user || null;
+  setDepositLeaderboardVisible(Boolean(currentUser?.isAdmin));
   if (latestData) renderLeaderboard(latestData);
   if (uncLoadedOnce) renderUncLeaderboard();
 });
@@ -910,6 +1055,9 @@ document.addEventListener("visibilitychange", () => {
     void loadLeaderboard({ quiet: true });
     if (activeTab === "unc" || uncLoadedOnce) {
       void loadUncLeaderboard({ quiet: true });
+    }
+    if (currentUser?.isAdmin) {
+      void loadDepositLeaderboard({ quiet: true });
     }
   }
 });

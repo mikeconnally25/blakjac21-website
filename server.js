@@ -67,6 +67,7 @@ import { handleLeaderboardGet } from "./lib/leaderboard-handlers.js";
 import {
   handleStakeAffiliatePostback,
   handleStakeAffiliateTracking,
+  handleStakeDepositLeaderboard,
 } from "./lib/stake-affiliate-postback-handlers.js";
 import {
   handleUsersList,
@@ -280,6 +281,9 @@ app.post("/api/stake/affiliate-postback", (req, res) =>
 );
 app.get("/api/stake/affiliate-tracking", (req, res) =>
   handleStakeAffiliateTracking(req, res)
+);
+app.get("/api/stake/deposit-leaderboard", (req, res) =>
+  handleStakeDepositLeaderboard(req, res)
 );
 app.get("/api/users", (req, res) => handleUsersList(req, res));
 app.post("/api/users/link-stake", (req, res) => handleStakeLink(req, res));

@@ -3258,6 +3258,97 @@ button.one-v-one-name:focus-visible {
   text-align: center;
 }
 
+.leaderboard-page .lb-deposit-board {
+  margin-top: 1.35rem;
+  border-color: rgba(126, 216, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 196, 120, 0.08),
+    0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+.lb-admin-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #f0c98e;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lb-deposit-lede {
+  margin: 0.35rem 0 0;
+  max-width: 36rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.lb-deposit-head {
+  align-items: flex-start;
+}
+
+.lb-deposit-cols,
+.lb-deposit-row {
+  grid-template-columns: 2.6rem minmax(0, 1fr) 9rem;
+}
+
+.lb-deposit-cols span:nth-child(3),
+.lb-deposit-amount {
+  text-align: right;
+}
+
+.lb-deposit-row {
+  width: 100%;
+  margin: 0;
+  padding: 0.62rem 0.85rem;
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  border-top: 1px solid rgba(88, 201, 243, 0.08);
+  border-radius: 10px;
+}
+
+.lb-deposit-item:first-child .lb-deposit-row {
+  border-top-color: transparent;
+}
+
+.lb-deposit-item.is-you .lb-deposit-row {
+  box-shadow: inset 2px 0 0 #7ed8ff;
+}
+
+.lb-deposit-player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.lb-deposit-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.lb-deposit-meta {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.lb-deposit-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.lb-deposit-item.place-1 .lb-rank {
+  color: #e8c56b;
+}
+.lb-deposit-item.place-2 .lb-rank {
+  color: #d5dee8;
+}
+.lb-deposit-item.place-3 .lb-rank {
+  color: #d08a4c;
+}
+
 @media (max-width: 760px) {
   .lb-top {
     flex-direction: column;
