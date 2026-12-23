@@ -3005,19 +3005,18 @@ button.one-v-one-name:focus-visible {
   font-weight: 700;
 }
 
-.lb-wager-weighted,
-.lb-podium-wager-weighted {
+.lb-wager-secondary,
+.lb-podium-wager-secondary {
   font-size: 0.72rem;
-  font-weight: 650;
-  color: #7ed8ff;
+  font-weight: 600;
+  color: var(--text-muted);
   letter-spacing: 0.01em;
 }
 
-.lb-wager-weighted::before,
-.lb-podium-wager-weighted::before {
-  content: "Weighted ";
+.lb-wager-secondary::before,
+.lb-podium-wager-secondary::before {
+  content: "Wagered ";
   font-weight: 600;
-  color: var(--text-muted);
 }
 
 .lb-podium-card.place-1 .lb-podium-wager-primary {

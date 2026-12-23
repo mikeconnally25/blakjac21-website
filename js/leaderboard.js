@@ -231,13 +231,13 @@ function fillStakeWagerStack(container, entry, { compact = false } = {}) {
 
   const primary = document.createElement("span");
   primary.className = compact ? "lb-podium-wager-primary" : "lb-wager-primary";
-  paintAmount(primary, entry.wagered);
+  paintAmount(primary, stakeStandingAmount(entry));
 
-  const weighted = document.createElement("span");
-  weighted.className = compact ? "lb-podium-wager-weighted" : "lb-wager-weighted";
-  weighted.textContent = formatCurrency(stakeStandingAmount(entry));
+  const secondary = document.createElement("span");
+  secondary.className = compact ? "lb-podium-wager-secondary" : "lb-wager-secondary";
+  secondary.textContent = formatCurrency(entry.wagered);
 
-  container.append(primary, weighted);
+  container.append(primary, secondary);
 }
 
 function setLeaderboardStatus(message, tone = "") {
@@ -835,7 +835,7 @@ function switchTab(tab) {
     lede.innerHTML =
       next === "unc"
         ? 'When the monthly leaderboard ends, 1st gets a <strong>$100 tip</strong>, 2nd gets <strong>$50</strong>, and 3rd gets <strong>$25</strong>.'
-        : 'Top 10 on code <strong>BLAKJAC21</strong>, ranked by <strong>weighted wager</strong>. Raw wager is shown above weighted on each row.';
+        : 'Top 10 on code <strong>BLAKJAC21</strong>, ranked by <strong>weighted wager</strong>. Raw wager is shown under weighted on each row.';
   }
 
   const rulesBtn = document.getElementById("leaderboard-rules-toggle");
