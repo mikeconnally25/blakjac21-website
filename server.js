@@ -85,6 +85,7 @@ import {
   handleGiveawayReveal,
   handleGiveawayStatus,
   handleGiveawayToggle,
+  handleActiveChatterRoll,
 } from "./lib/giveaway-handlers.js";
 import {
   handleWeeklyRaffleClearWinner,
@@ -455,6 +456,9 @@ app.post("/api/giveaways/entries/clear", (req, res) =>
   handleGiveawayEntriesClear(req, res)
 );
 app.post("/api/giveaways/reveal", (req, res) => handleGiveawayReveal(req, res));
+app.post("/api/giveaways/active-chatter/roll", (req, res) =>
+  handleActiveChatterRoll(req, res)
+);
 app.get("/api/weekly-raffles/status", (req, res) =>
   handleWeeklyRaffleStatus(req, res)
 );

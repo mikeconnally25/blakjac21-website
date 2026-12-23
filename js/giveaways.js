@@ -8,6 +8,9 @@ let giveawayWinner = null;
 let pollTimer = null;
 let isRolling = false;
 let lastAnimatedWinnerId = null;
+let activeChatters = [];
+let activeChatterRoll = null;
+let activeChatterWindowMinutes = 5;
 
 const CASE_ITEM_GAP = 8;
 const CASE_ROLL_DURATION_MS = 8200;
@@ -572,7 +575,55 @@ function updatePanels() {
   updateAffiliatesOnlyLabel();
   updateSubscribersOnlyLabel();
   renderEntries();
+  renderActiveChatters();
   updateRevealPanel();
+}
+
+function renderActiveChatters() {
+  const list = document.getElementById("active-chatter-list");
+  const empty = document.getElementById("active-chatter-empty");
+  const count = document.getElementById("active-chatter-count");
+  const rollCard = document.getElementById("active-chatter-roll-result");
+  const rollWinner = document.getElementById("active-chatter-roll-winner");
+  const rollTip = document.getElementById("active-chatter-roll-tip");
+
+  if (count) {
+    count.textContent = String(activeChatters.length);
+  }
+
+  const hasChatters = activeChatters.length > 0;
+  empty?.classList.toggle("is-hidden", hasChatters);
+  list?.classList.toggle("is-hidden", !hasChatters);
+
+  if (empty && !hasChatters) {
+    empty.textContent = `Nobody has chatted in the last ${activeChatterWindowMinutes} minutes. The pool updates when Kick chat messages arrive.`;
+  }
+
+  if (list) {
+    list.replaceChildren();
+    activeChatters.forEach((entry, index) => {
+      list.appendChild(buildEntryItem(entry, index));
+    });
+  }
+
+  if (activeChatterRoll && rollCard && rollWinner && rollTip) {
+    rollCard.classList.remove("is-hidden");
+    rollWinner.textContent = activeChatterRoll.username || "—";
+    const tip =
+      activeChatterRoll.tipLabel ||
+      (Number.isFinite(Number(activeChatterRoll.tipUsd))
+        ? `$${Number(activeChatterRoll.tipUsd).toLocaleString(undefined, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          })}`
+        : "—");
+    const stake = activeChatterRoll.stakeUsername
+      ? `Stake: ${activeChatterRoll.stakeUsername}`
+      : "Stake not linked on site";
+    rollTip.textContent = `${tip} tip · ${stake}`;
+  } else {
+    rollCard?.classList.add("is-hidden");
+  }
 }
 
 function applyStatusData(data) {
@@ -584,6 +635,10 @@ function applyStatusData(data) {
   giveawaySubscribersOnly = Boolean(data.subscribersOnly);
   giveawayEntries = Array.isArray(data.entries) ? data.entries : [];
   giveawayWinner = data.winner || null;
+  activeChatters = Array.isArray(data.activeChatters) ? data.activeChatters : [];
+  activeChatterRoll = data.activeChatterRoll || null;
+  activeChatterWindowMinutes =
+    Number(data.activeChatterWindowMinutes) || activeChatterWindowMinutes;
 
   if (!giveawayWinner) {
     lastAnimatedWinnerId = null;
@@ -921,6 +976,52 @@ function initClearEntries() {
   });
 }
 
+async function rollActiveChatter() {
+  const minInput = document.getElementById("active-chatter-min-tip");
+  const maxInput = document.getElementById("active-chatter-max-tip");
+  const minTipUsd = Number(minInput?.value);
+  const maxTipUsd = Number(maxInput?.value);
+
+  const response = await fetch("/api/giveaways/active-chatter/roll", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ minTipUsd, maxTipUsd }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Could not roll active chatter tip.");
+  }
+
+  applyStatusData(data);
+  updatePanels();
+  setAdminStatus(
+  `Rolled ${data.activeChatterRoll?.username || "a chatter"} for ${
+    data.activeChatterRoll?.tipLabel || "a tip"
+  }.`,
+    "success"
+  );
+}
+
+function initActiveChatterRoll() {
+  const button = document.getElementById("active-chatter-roll-btn");
+  if (!button) return;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    setAdminStatus("Rolling…");
+
+    try {
+      await rollActiveChatter();
+    } catch (error) {
+      setAdminStatus(error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 function initRevealWinner() {
   const button = document.getElementById("giveaways-reveal-btn");
   if (!button) return;
@@ -965,6 +1066,7 @@ initAffiliatesOnlyToggle();
 initSubscribersOnlyToggle();
 initKeywordForm();
 initClearEntries();
+initActiveChatterRoll();
 initRevealWinner();
 loadGiveawayStatus();
 schedulePolling();
