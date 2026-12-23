@@ -119,7 +119,11 @@ function parseSheetDate(value) {
   return new Date(2000 + Number(match[3]), month, Number(match[1]));
 }
 
-function resolvePeriodDeadline(periodStart) {
+function resolvePeriodDeadline(periodStart, periodEnd) {
+  const endFromSheet = parseSheetDate(periodEnd);
+  if (endFromSheet && Number.isFinite(endFromSheet.getTime())) {
+    return endFromSheet.getTime() + 86400000 - 1;
+  }
   const from = parseSheetDate(periodStart);
   if (from && Number.isFinite(from.getTime())) {
     return from.getTime() + PERIOD_LENGTH_MS;
@@ -165,8 +169,8 @@ function paintPeriodCountdown() {
   period.textContent = formatCountdown(remaining);
 }
 
-function startPeriodCountdown(periodStart) {
-  periodEndsAt = resolvePeriodDeadline(periodStart);
+function startPeriodCountdown(periodStart, periodEnd) {
+  periodEndsAt = resolvePeriodDeadline(periodStart, periodEnd);
   paintPeriodCountdown();
   if (periodCountdownTimer) {
     clearInterval(periodCountdownTimer);
@@ -437,7 +441,7 @@ function renderLeaderboard(data) {
 
   empty.classList.toggle("is-hidden", entries.length > 0);
   board?.classList.toggle("is-empty", entries.length === 0);
-  startPeriodCountdown(data.periodStart);
+  startPeriodCountdown(data.periodStart, data.periodEnd);
   if (updated) updated.textContent = formatUpdated(data.updatedAt);
 
   const leader = entries[0] || null;
@@ -467,7 +471,7 @@ async function loadLeaderboard({ quiet = false } = {}) {
       lastSignature = signature;
       renderLeaderboard(data);
     } else {
-      startPeriodCountdown(data.periodStart);
+      startPeriodCountdown(data.periodStart, data.periodEnd);
       const updated = document.getElementById("leaderboard-updated");
       if (updated) updated.textContent = formatUpdated(data.updatedAt);
     }
