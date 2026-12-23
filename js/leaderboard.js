@@ -202,9 +202,18 @@ function isCurrentUser(username) {
   return Boolean(name && (name === stake || name === kick));
 }
 
+function stakeStandingAmount(entry) {
+  const weighted = Number(entry?.weightedWagered);
+  if (Number.isFinite(weighted) && weighted >= 0) {
+    return weighted;
+  }
+  return Number(entry?.wagered) || 0;
+}
+
 function shareOfLeader(entry, leader) {
-  if (!leader || leader.wagered <= 0) return 0;
-  return (Number(entry.wagered) / leader.wagered) * 100;
+  const leaderAmount = stakeStandingAmount(leader);
+  if (!leader || leaderAmount <= 0) return 0;
+  return (stakeStandingAmount(entry) / leaderAmount) * 100;
 }
 
 function gapLabel(entry, leader) {
@@ -212,8 +221,23 @@ function gapLabel(entry, leader) {
   if (entry.rank === leader.rank) return "Leading the board";
   const share = shareOfLeader(entry, leader);
   const shareText = share < 1 ? "<1% of 1st" : `${Math.round(share)}% of 1st`;
-  const gap = Math.max(0, leader.wagered - Number(entry.wagered));
+  const gap = Math.max(0, stakeStandingAmount(leader) - stakeStandingAmount(entry));
   return `${shareText} · ${formatCurrency(gap)} behind`;
+}
+
+function fillStakeWagerStack(container, entry, { compact = false } = {}) {
+  container.replaceChildren();
+  container.classList.add(compact ? "lb-podium-wager-stack" : "lb-wager-stack");
+
+  const primary = document.createElement("span");
+  primary.className = compact ? "lb-podium-wager-primary" : "lb-wager-primary";
+  paintAmount(primary, entry.wagered);
+
+  const weighted = document.createElement("span");
+  weighted.className = compact ? "lb-podium-wager-weighted" : "lb-wager-weighted";
+  weighted.textContent = formatCurrency(stakeStandingAmount(entry));
+
+  container.append(primary, weighted);
 }
 
 function setLeaderboardStatus(message, tone = "") {
@@ -290,7 +314,7 @@ function createPodiumCard(place, entry, leader) {
 
   const wager = document.createElement("span");
   wager.className = "lb-podium-wager";
-  if (entry) paintAmount(wager, entry.wagered);
+  if (entry) fillStakeWagerStack(wager, entry, { compact: true });
   else wager.textContent = "";
 
   const prize = document.createElement("span");
@@ -374,7 +398,7 @@ function createStanding(entry, leader, index) {
 
   const wager = document.createElement("span");
   wager.className = "lb-wager";
-  paintAmount(wager, entry.wagered);
+  fillStakeWagerStack(wager, entry);
 
   const prize = document.createElement("span");
   prize.className = "lb-prize";
@@ -811,7 +835,7 @@ function switchTab(tab) {
     lede.innerHTML =
       next === "unc"
         ? 'When the monthly leaderboard ends, 1st gets a <strong>$100 tip</strong>, 2nd gets <strong>$50</strong>, and 3rd gets <strong>$25</strong>.'
-        : 'Top 10 wagered on code <strong>BLAKJAC21</strong>.';
+        : 'Top 10 on code <strong>BLAKJAC21</strong>, ranked by <strong>weighted wager</strong>. Raw wager is shown above weighted on each row.';
   }
 
   const rulesBtn = document.getElementById("leaderboard-rules-toggle");

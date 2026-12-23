@@ -2991,8 +2991,41 @@ button.one-v-one-name:focus-visible {
   font-size: 1.02rem;
 }
 
-.lb-podium-card.place-1 .lb-podium-wager {
+.lb-wager-stack,
+.lb-podium-wager-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  line-height: 1.1;
+}
+
+.lb-wager-primary,
+.lb-podium-wager-primary {
+  font-weight: 700;
+}
+
+.lb-wager-weighted,
+.lb-podium-wager-weighted {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: #7ed8ff;
+  letter-spacing: 0.01em;
+}
+
+.lb-wager-weighted::before,
+.lb-podium-wager-weighted::before {
+  content: "Weighted ";
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lb-podium-card.place-1 .lb-podium-wager-primary {
   font-size: 1.2rem;
+}
+
+.lb-podium-card.place-1 .lb-podium-wager {
+  font-size: 1rem;
 }
 
 .lb-podium-prize {
