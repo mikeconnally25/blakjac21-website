@@ -61,9 +61,86 @@ document.getElementById("admin-key-form")?.addEventListener("submit", (event) =>
   void submitDeskKey(event);
 });
 
+const STAKE_POSTBACK_ROWS = [
+  { key: "register", label: "Register" },
+  { key: "ftd", label: "FTD (first deposit)" },
+  { key: "deposit", label: "Deposit" },
+  { key: "vipLevelUp", label: "VIP level up" },
+];
+
+function formatStakeLastEvent(event) {
+  if (!event) return "";
+  if (event.eventType === "vip") {
+    const tier = event.vipFlag ? ` · ${event.vipFlag}` : "";
+    return ` Last event: VIP · ${event.username || "—"}${tier}.`;
+  }
+  if (event.eventType === "signup") {
+    return ` Last event: signup · ${event.username || "—"}.`;
+  }
+  const amount = Number(event.amount || 0);
+  const money =
+    amount > 0
+      ? ` · $${amount.toLocaleString(undefined, {
+          maximumFractionDigits: 2,
+        })}`
+      : "";
+  return ` Last event: ${event.eventType || "—"} · ${event.username || "—"}${money}.`;
+}
+
+function renderStakePostbackList(urls) {
+  const list = document.getElementById("admin-stake-postback-list");
+  if (!list) return;
+  list.replaceChildren();
+
+  STAKE_POSTBACK_ROWS.forEach(({ key, label }) => {
+    const url = urls?.[key];
+    if (!url) return;
+
+    const block = document.createElement("div");
+    block.className = "admin-postback-row";
+
+    const heading = document.createElement("label");
+    heading.className = "guess-label";
+    heading.textContent = label;
+
+    const row = document.createElement("div");
+    row.className = "admin-postback-row-inputs";
+
+    const input = document.createElement("textarea");
+    input.className = "admin-postback-url";
+    input.rows = 2;
+    input.readOnly = true;
+    input.spellcheck = false;
+    input.value = url;
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-sm btn-primary";
+    copyBtn.textContent = "Copy";
+    const status = document.createElement("p");
+    status.className = "admin-postback-row-status";
+    status.setAttribute("role", "status");
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = "Copied.";
+      } catch {
+        input.select();
+        status.textContent = "Select the URL and copy manually.";
+      }
+    });
+
+    row.append(input, copyBtn);
+    block.append(heading, row, status);
+    list.appendChild(block);
+  });
+
+  list.classList.toggle("is-hidden", !list.childElementCount);
+}
+
 async function loadStakeTracking(user) {
   const panel = document.getElementById("admin-stake-tracking");
-  const urlField = document.getElementById("admin-stake-postback-url");
   const stats = document.getElementById("admin-stake-tracking-stats");
   const error = document.getElementById("admin-stake-tracking-error");
   if (!panel || !user?.isAdmin) return;
@@ -79,11 +156,12 @@ async function loadStakeTracking(user) {
     }
 
     error?.classList.add("is-hidden");
-    if (data.postbackUrl && urlField) {
-      urlField.value = data.postbackUrl;
-      urlField.classList.remove("is-hidden");
-    } else if (urlField) {
-      urlField.classList.add("is-hidden");
+    const urls = data.postbackUrls;
+    if (urls && Object.keys(urls).some((key) => key !== "usernameMacroNote" && urls[key])) {
+      renderStakePostbackList(urls);
+    } else {
+      renderStakePostbackList(null);
+      document.getElementById("admin-stake-postback-list")?.classList.add("is-hidden");
       if (error) {
         error.textContent =
           "Set STAKE_AFFILIATE_POSTBACK_SECRET in Vercel, redeploy, then refresh this page.";
@@ -93,9 +171,7 @@ async function loadStakeTracking(user) {
 
     if (stats) {
       const last = data.recentEvents?.[0];
-      const lastLine = last
-        ? ` Last event: ${last.eventType} · ${last.username} · $${Number(last.amount || 0).toLocaleString()}.`
-        : " No postbacks received yet.";
+      const lastLine = last ? formatStakeLastEvent(last) : " No postbacks received yet.";
       stats.textContent = `${data.eventCount || 0} events · ${data.trackedPlayers || 0} players tracked.${lastLine}`;
       stats.classList.remove("is-hidden");
     }

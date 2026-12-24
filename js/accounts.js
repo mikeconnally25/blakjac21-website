@@ -37,6 +37,23 @@ function formatDateTime(iso) {
   }).format(new Date(iso));
 }
 
+function formatDepositUsd(amount) {
+  return `$${Number(amount || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatDepositedMeta(tracking) {
+  const total = Number(tracking?.depositTotalUsd || 0);
+  const count = Math.max(0, Math.floor(Number(tracking?.depositCount) || 0));
+  if (count <= 0 && total <= 0) {
+    return formatDepositUsd(0);
+  }
+  const deposits = count === 1 ? "1 deposit" : `${count.toLocaleString("en-US")} deposits`;
+  return `${formatDepositUsd(total)} · ${deposits}`;
+}
+
 function setAccountsStatus(message, tone = "") {
   const status = document.getElementById("accounts-status");
   if (!status) return;
@@ -597,16 +614,17 @@ function renderAccounts(users) {
         user.stakeLinkedAt ? formatDate(user.stakeLinkedAt) : "Not linked"
       )
     );
-    if (user.stakeTracking?.depositCount > 0) {
+    const deposited = createMetaItem(
+      "Deposited",
+      formatDepositedMeta(user.stakeTracking)
+    );
+    deposited.classList.add("accounts-meta-deposited");
+    meta.append(deposited);
+    if (user.stakeTracking?.vipTier) {
       meta.append(
         createMetaItem(
-          "AFF deposits",
-          `${user.stakeTracking.depositCount.toLocaleString()} · $${Number(
-            user.stakeTracking.depositTotalUsd || 0
-          ).toLocaleString(undefined, {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 2,
-          })}`
+          "Stake VIP",
+          String(user.stakeTracking.vipTier)
         )
       );
     }

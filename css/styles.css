@@ -4280,6 +4280,10 @@ button.one-v-one-name:focus-visible {
   white-space: nowrap;
 }
 
+.accounts-meta-deposited .accounts-date {
+  color: var(--accent-bright);
+}
+
 @media (max-width: 900px) {
   .accounts-hero {
     flex-direction: column;

@@ -147,6 +147,31 @@ body.admin-desk .logo-text::after {
   resize: vertical;
 }
 
+.admin-postback-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.admin-postback-row-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.admin-postback-row-inputs .admin-postback-url {
+  flex: 1 1 16rem;
+  margin-top: 0;
+}
+
+.admin-postback-row-status {
+  margin: 0.2rem 0 0;
+  min-height: 1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
 .admin-board-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
