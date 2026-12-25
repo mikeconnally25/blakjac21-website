@@ -816,7 +816,7 @@ async function loadUncLeaderboard({ quiet = false } = {}) {
 }
 
 function switchTab(tab) {
-  const next = tab === "unc" ? "unc" : "stake";
+  const next = tab === "unc" || tab === "deposits" ? tab : "stake";
   activeTab = next;
 
   document.querySelectorAll("[data-lb-tab]").forEach((button) => {
@@ -834,13 +834,16 @@ function switchTab(tab) {
 
   document.getElementById("lb-meta-stake")?.classList.toggle("is-hidden", next !== "stake");
   document.getElementById("lb-meta-unc")?.classList.toggle("is-hidden", next !== "unc");
+  document.getElementById("lb-meta-deposits")?.classList.toggle("is-hidden", next !== "deposits");
 
   const lede = document.getElementById("lb-lede");
   if (lede) {
     lede.innerHTML =
       next === "unc"
         ? 'When the monthly leaderboard ends, 1st gets a <strong>$100 tip</strong>, 2nd gets <strong>$50</strong>, and 3rd gets <strong>$25</strong>.'
-        : 'Top 10 on code <strong>BLAKJAC21</strong>, ranked by <strong>weighted wager</strong>. Raw wager is shown under weighted on each row.';
+        : next === "deposits"
+          ? 'Top 10 by <strong>total deposited</strong> from Stake postbacks. Names show after tracking matches a Stake username.'
+          : 'Top 10 on code <strong>BLAKJAC21</strong>, ranked by <strong>weighted wager</strong>. Raw wager is shown under weighted on each row.';
   }
 
   const rulesBtn = document.getElementById("leaderboard-rules-toggle");
@@ -854,6 +857,7 @@ function switchTab(tab) {
   try {
     const url = new URL(window.location.href);
     if (next === "unc") url.hash = "unccoins";
+    else if (next === "deposits") url.hash = "deposits";
     else url.hash = "";
     history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   } catch {
@@ -863,6 +867,10 @@ function switchTab(tab) {
   setLeaderboardStatus("");
   if (next === "unc") {
     void loadUncLeaderboard();
+  }
+  if (next === "deposits") {
+    void loadDepositLeaderboard();
+    scheduleDepositLeaderboardPolling();
   }
 }
 
@@ -876,6 +884,9 @@ function scheduleLeaderboardPolling() {
     void loadLeaderboard({ quiet: true });
     if (activeTab === "unc" || uncLoadedOnce) {
       void loadUncLeaderboard({ quiet: true });
+    }
+    if (activeTab === "deposits" || depositLoadedOnce) {
+      void loadDepositLeaderboard({ quiet: true });
     }
   }, 15000);
 }
@@ -904,17 +915,10 @@ document.getElementById("unc-filter")?.addEventListener("input", (event) => {
   applyUncFilter();
 });
 
-function setDepositLeaderboardVisible(visible) {
-  const panel = document.getElementById("lb-admin-deposits");
-  if (!panel) return;
-  panel.classList.toggle("is-hidden", !visible);
-  panel.hidden = !visible;
-  if (visible) {
+function setDepositLeaderboardVisible() {
+  if (activeTab === "deposits") {
     void loadDepositLeaderboard();
     scheduleDepositLeaderboardPolling();
-  } else if (depositPollTimer) {
-    clearInterval(depositPollTimer);
-    depositPollTimer = null;
   }
 }
 
@@ -981,10 +985,12 @@ function renderDepositLeaderboard(data) {
   const empty = document.getElementById("lb-deposit-empty");
   const head = document.getElementById("lb-deposit-table-head");
   const updated = document.getElementById("lb-deposit-updated");
+  const players = document.getElementById("lb-deposit-players");
   if (!list || !empty) return;
 
   const entries = Array.isArray(data?.entries) ? data.entries : [];
   depositEntries = entries;
+  if (players) players.textContent = entries.length ? String(entries.length) : "—";
   list.replaceChildren();
 
   const hasEntries = entries.length > 0;
@@ -1002,8 +1008,7 @@ function renderDepositLeaderboard(data) {
 }
 
 async function loadDepositLeaderboard({ quiet = false } = {}) {
-  if (!currentUser?.isAdmin) return;
-  if (!quiet) setDepositStatus("Loading deposit leaderboard…");
+  if (!quiet && activeTab === "deposits") setDepositStatus("Loading deposit leaderboard…");
 
   try {
     const response = await fetch("/api/stake/deposit-leaderboard", {
@@ -1022,7 +1027,7 @@ async function loadDepositLeaderboard({ quiet = false } = {}) {
     }
 
     depositLoadedOnce = true;
-    setDepositStatus("");
+    if (activeTab === "deposits") setDepositStatus("");
   } catch (error) {
     if (!depositLoadedOnce) {
       renderDepositLeaderboard({ entries: [] });
@@ -1035,19 +1040,19 @@ async function loadDepositLeaderboard({ quiet = false } = {}) {
 
 function scheduleDepositLeaderboardPolling() {
   if (depositPollTimer) clearInterval(depositPollTimer);
-  if (!currentUser?.isAdmin) return;
 
   depositPollTimer = setInterval(() => {
     if (document.hidden) return;
+    if (activeTab !== "deposits" && !depositLoadedOnce) return;
     void loadDepositLeaderboard({ quiet: true });
   }, 30000);
 }
 
 window.addEventListener("auth:change", (event) => {
   currentUser = event.detail?.user || null;
-  setDepositLeaderboardVisible(Boolean(currentUser?.isAdmin));
   if (latestData) renderLeaderboard(latestData);
   if (uncLoadedOnce) renderUncLeaderboard();
+  if (depositLoadedOnce) renderDepositLeaderboard({ entries: depositEntries });
 });
 
 document.addEventListener("visibilitychange", () => {
@@ -1056,7 +1061,7 @@ document.addEventListener("visibilitychange", () => {
     if (activeTab === "unc" || uncLoadedOnce) {
       void loadUncLeaderboard({ quiet: true });
     }
-    if (currentUser?.isAdmin) {
+    if (activeTab === "deposits" || depositLoadedOnce) {
       void loadDepositLeaderboard({ quiet: true });
     }
   }
@@ -1071,6 +1076,8 @@ const initialHash = String(window.location.hash || "")
   .toLowerCase();
 if (initialHash === "unccoins" || initialHash === "unc") {
   switchTab("unc");
+} else if (initialHash === "deposits" || initialHash === "deposit") {
+  switchTab("deposits");
 } else {
   switchTab("stake");
 }
@@ -1078,5 +1085,8 @@ if (initialHash === "unccoins" || initialHash === "unc") {
 void loadLeaderboard();
 if (activeTab === "unc") {
   void loadUncLeaderboard();
+}
+if (activeTab === "deposits") {
+  void loadDepositLeaderboard();
 }
 scheduleLeaderboardPolling();
