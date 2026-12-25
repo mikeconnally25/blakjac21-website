@@ -131,8 +131,9 @@
           <section class="admin-stake-tracking" id="admin-stake-tracking" aria-labelledby="admin-stake-tracking-title">
             <h2 id="admin-stake-tracking-title">Stake postbacks</h2>
             <p class="admin-copy" id="admin-stake-tracking-lede">
-              In Stake, open Affiliate → Campaigns → manage postbacks. Add one URL per goal below (Register, FTD, Deposit, VIP level up).
-              Replace <code>REPLACE_WITH_STAKE_USERNAME_MACRO</code> with the username variable from Stake’s list.
+              In Stake, open Affiliate → Campaigns → manage postbacks. Paste one URL per goal below.
+              These URLs use Stake’s <code>{{clickId}}</code> and <code>{{amount}}</code> tokens.
+              Usernames appear when the player linked Stake on this site and opened Stake from the site link.
             </p>
             <p class="admin-error is-hidden" id="admin-stake-tracking-error" role="alert"></p>
             <div class="admin-postback-list is-hidden" id="admin-stake-postback-list"></div>
@@ -154,7 +155,7 @@
   </footer>
 
   <script src="/js/main.js?v=bh5050"></script>
-  <script src="/js/auth.js?v=deposits1"></script>
-  <script src="/js/admin.js?v=stakevip1"></script>
+  <script src="/js/auth.js?v=stakeuser1"></script>
+  <script src="/js/admin.js?v=clickid1"></script>
 </body>
 </html>

@@ -27,6 +27,24 @@ function clearAuthQuery() {
 }
 
 let currentAuthUser = null;
+const STAKE_CAMPAIGN_URL = "https://stake.com/?offer=blakjac21&c=c52feb0e28";
+
+function trackedStakeUrl(stakeUsername) {
+  const url = new URL(STAKE_CAMPAIGN_URL);
+  const name = String(stakeUsername || "").trim();
+  if (name) url.searchParams.set("clickId", name);
+  return url.toString();
+}
+
+function applyTrackedStakeLinks(user) {
+  const href = trackedStakeUrl(user?.stakeUsername);
+  document.querySelectorAll('a[href*="stake.com"]').forEach((link) => {
+    const current = String(link.getAttribute("href") || "");
+    if (!current.includes("stake.com")) return;
+    if (current.includes("/casino/") || current.includes("/sports/")) return;
+    link.href = href;
+  });
+}
 
 function copyPlainTextNow(value) {
   const area = document.createElement("textarea");
@@ -447,6 +465,7 @@ function renderAuthState(user) {
     guest.classList.add("is-hidden");
     member.classList.remove("is-hidden");
 
+    applyTrackedStakeLinks(user);
     if (usernameEl) usernameEl.textContent = user.username;
     if (gameUsername) gameUsername.textContent = user.username;
     if (adminBadge) adminBadge.classList.toggle("is-hidden", !user.isAdmin);
@@ -498,6 +517,7 @@ function renderAuthState(user) {
       }
     }
   } else {
+    applyTrackedStakeLinks(null);
     guest.classList.remove("is-hidden");
     member.classList.add("is-hidden");
     document.getElementById("auth-admin-key")?.classList.add("is-hidden");

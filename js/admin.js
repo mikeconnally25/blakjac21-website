@@ -74,8 +74,11 @@ function formatStakeLastEvent(event) {
     const tier = event.vipFlag ? ` · ${event.vipFlag}` : "";
     return ` Last event: VIP · ${event.username || "—"}${tier}.`;
   }
+  const player =
+    event.username ||
+    (event.clickId || event.subId ? `Click ID: ${event.clickId || event.subId}` : "—");
   if (event.eventType === "signup") {
-    return ` Last event: signup · ${event.username || "—"}.`;
+    return ` Last event: signup · ${player}.`;
   }
   const amount = Number(event.amount || 0);
   const money =
@@ -84,7 +87,7 @@ function formatStakeLastEvent(event) {
           maximumFractionDigits: 2,
         })}`
       : "";
-  return ` Last event: ${event.eventType || "—"} · ${event.username || "—"}${money}.`;
+  return ` Last event: ${event.eventType || "—"} · ${player}${money}.`;
 }
 
 function renderStakePostbackList(urls) {

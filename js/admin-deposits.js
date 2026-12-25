@@ -54,7 +54,9 @@ function renderDeposits(payload) {
 
     const name = document.createElement("p");
     name.className = "admin-deposit-username";
-    name.textContent = String(entry.username || "").trim() || "Unknown player";
+    name.textContent =
+      String(entry.username || "").trim() ||
+      (entry.clickId ? `Click ID: ${entry.clickId}` : "Unknown player");
 
     const meta = document.createElement("p");
     meta.className = "admin-deposit-meta";
