@@ -128,6 +128,26 @@ function ensureAdminDeskLink() {
   else links.append(item);
 }
 
+function ensureAdminDepositsLink() {
+  if (document.getElementById("admin-nav-deposits")) return;
+  const links = document.querySelector(".nav-links");
+  if (!links) return;
+
+  const item = document.createElement("li");
+  item.id = "admin-nav-deposits";
+  item.className = "is-hidden";
+  const link = document.createElement("a");
+  link.href = "/admin/deposits/";
+  link.textContent = "Deposits";
+  item.append(link);
+
+  const deskItem = document.getElementById("admin-nav-desk");
+  const authItem = links.querySelector(".auth-panel")?.closest("li");
+  if (deskItem) links.insertBefore(item, deskItem);
+  else if (authItem) links.insertBefore(item, authItem);
+  else links.append(item);
+}
+
 function ensureAdminKeyButton() {
   if (document.getElementById("auth-admin-key")) return;
   const authUser = document.querySelector(".auth-user");
@@ -435,8 +455,12 @@ function renderAuthState(user) {
       .getElementById("auth-admin-key")
       ?.classList.toggle("is-hidden", !(user.adminEligible && !user.isAdmin));
     ensureAdminDeskLink();
+    ensureAdminDepositsLink();
     document
       .getElementById("admin-nav-desk")
+      ?.classList.toggle("is-hidden", !user.isAdmin);
+    document
+      .getElementById("admin-nav-deposits")
       ?.classList.toggle("is-hidden", !user.isAdmin);
     if (adminAccountsNav) {
       adminAccountsNav.classList.toggle("is-hidden", !user.isAdmin);
@@ -478,6 +502,7 @@ function renderAuthState(user) {
     member.classList.add("is-hidden");
     document.getElementById("auth-admin-key")?.classList.add("is-hidden");
     document.getElementById("admin-nav-desk")?.classList.add("is-hidden");
+    document.getElementById("admin-nav-deposits")?.classList.add("is-hidden");
     hideAdminKeyModal();
     if (adminAccountsNav) adminAccountsNav.classList.add("is-hidden");
     if (adminCommandsNav) adminCommandsNav.classList.add("is-hidden");

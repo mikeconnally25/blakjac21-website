@@ -312,3 +312,73 @@ body.admin-desk .logo-text::after {
   gap: 0.45rem;
   margin-top: 0.15rem;
 }
+
+.admin-deposits-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.admin-deposits-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-deposit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(232, 168, 74, 0.22);
+  background: rgba(28, 22, 17, 0.92);
+}
+
+.admin-deposit-username {
+  margin: 0;
+  grid-column: 1;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.admin-deposit-meta {
+  margin: 0;
+  grid-column: 1;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.admin-deposit-amount {
+  margin: 0;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #ffd089;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .admin-deposit-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-deposit-amount {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

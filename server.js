@@ -68,6 +68,7 @@ import {
   handleStakeAffiliatePostback,
   handleStakeAffiliateTracking,
   handleStakeDepositLeaderboard,
+  handleRecentStakeDeposits,
 } from "./lib/stake-affiliate-postback-handlers.js";
 import { handleAdminStreamOverlays } from "./lib/admin-overlay-handlers.js";
 import {
@@ -290,6 +291,9 @@ app.get("/api/admin/stream-overlays", (req, res) =>
 );
 app.get("/api/stake/deposit-leaderboard", (req, res) =>
   handleStakeDepositLeaderboard(req, res)
+);
+app.get("/api/stake/recent-deposits", (req, res) =>
+  handleRecentStakeDeposits(req, res)
 );
 app.get("/api/users", (req, res) => handleUsersList(req, res));
 app.post("/api/users/link-stake", (req, res) => handleStakeLink(req, res));
