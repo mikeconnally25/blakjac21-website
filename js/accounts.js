@@ -233,7 +233,7 @@ function renderAltClusters() {
         ? `${user.username} (primary)`
         : user.banConfirmed
           ? `${user.username} (banned)`
-          : `${user.username} (review)`;
+          : `${user.username} (flagged)`;
       names.append(name);
     });
 
@@ -245,8 +245,8 @@ function renderAltClusters() {
 
     item.append(names, ips);
     const reasons = (cluster.users || [])
-      .filter((entry) => !entry.isPrimary && entry.banDetail)
-      .map((entry) => `${entry.username}: ${entry.banDetail}`);
+      .filter((entry) => !entry.isPrimary && (entry.flagDetail || entry.banDetail))
+      .map((entry) => `${entry.username}: ${entry.flagDetail || entry.banDetail}`);
     if (reasons.length) {
       const why = document.createElement("p");
       why.className = "accounts-alts-ips";
@@ -368,7 +368,7 @@ function renderAccounts(users) {
       const exemptBadge = document.createElement("span");
       exemptBadge.className = "accounts-alt-badge is-primary";
       exemptBadge.textContent = "ALT EXEMPT";
-      exemptBadge.title = "This account will not be flagged or auto-banned as an alt";
+      exemptBadge.title = "This account will not be flagged as an alt";
       badges.append(exemptBadge);
     }
 
@@ -382,8 +382,9 @@ function renderAccounts(users) {
         allUsers.find((entry) => entry.kickUserId === user.altPrimaryKickUserId)
           ?.username || "oldest account";
       altBadge.title = user.altSoftBlocked
-        ? user.banDetail ||
-          `Temporarily banned until an admin confirms it. Oldest account: ${primaryName}`
+        ? user.altFlagDetail ||
+          user.banDetail ||
+          `Flagged as a possible alt of ${primaryName}.`
         : `Oldest account in this group. Possible alts: ${(user.possibleAlts || [])
             .map((alt) => alt.username)
             .join(", ")}`;
@@ -430,14 +431,14 @@ function renderAccounts(users) {
       });
       nameRow.append(banToggle);
 
-      if (reviewHold) {
+      if (reviewHold || (user.altSoftBlocked && !user.banned)) {
         const confirmBtn = document.createElement("button");
         confirmBtn.type = "button";
         confirmBtn.className = "btn btn-sm btn-outline accounts-ban-toggle";
         confirmBtn.textContent = "Confirm ban";
-        confirmBtn.title = user.banDetail
-          ? `Make this ban permanent. ${user.banDetail}`
-          : "Make this alt ban permanent";
+        confirmBtn.title = user.altFlagDetail || user.banDetail
+          ? `Ban this flagged account. ${user.altFlagDetail || user.banDetail}`
+          : "Ban this flagged alt account";
         confirmBtn.addEventListener("click", () => {
           void setAccountBanned(user.kickUserId, true, confirmBtn, {
             confirmAlt: true,
@@ -575,20 +576,16 @@ function renderAccounts(users) {
         allUsers.find((entry) => entry.kickUserId === user.altPrimaryKickUserId)
           ?.username || "oldest account";
       let status;
-      if (isAltReviewHold(user)) {
-        status = user.banDetail
-          ? `Temporarily banned until an admin confirms it. ${user.banDetail}`
-          : `Temporarily banned until an admin confirms it. Possible alt of ${primaryName}.`;
-      } else if (user.banned && String(user.banReason || "") === "alt") {
+      if (user.banned && String(user.banReason || "") === "alt" && user.banConfirmed) {
         status = user.banDetail
           ? `Permanently banned as an alt of ${primaryName}. ${user.banDetail}`
           : `Permanently banned as an alt of ${primaryName}. Cannot sign in again.`;
       } else if (user.altExempt) {
         status = "This account will not be flagged as an alt.";
-      } else if (user.altSoftBlocked) {
-        status = user.banDetail
-          ? `Possible alt of ${primaryName}. ${user.banDetail}`
-          : `Possible alt of ${primaryName}.`;
+      } else if (user.altSoftBlocked || isAltReviewHold(user)) {
+        status = user.altFlagDetail || user.banDetail
+          ? `Flagged as a possible alt of ${primaryName}. ${user.altFlagDetail || user.banDetail}`
+          : `Flagged as a possible alt of ${primaryName}.`;
       } else {
         status = "Primary account — eligible to win giveaways and podium.";
       }
